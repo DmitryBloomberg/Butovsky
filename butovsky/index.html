@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Butovsky VPN — быстрый и приватный интернет</title>
+<meta name="description" content="Butovsky VPN: серверы в Албании, Германии, Финляндии и Польше. Тест 5 дней за 30 ₽, месяц за 160 ₽.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Butovsky VPN">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 13 12 15 7-2 12-7.5 12-15V7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 12h6.5a3 3 0 0 1 0 6H11m0-6v10h7a3 3 0 0 0 0-6" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Butovsky
+  </a>
+  <nav class="links" id="menu" aria-label="Основное меню">
+    <a href="#tech">Технологии</a>
+    <a href="#locations">Локации</a>
+    <a href="#pricing">Тарифы</a>
+    <a href="#faq">Вопросы</a>
+  </nav>
+  <div class="tools">
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить тему">
+      <svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <a class="btn btn-sm" href="#pricing">Подключиться</a>
+    <button class="icon-btn burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="pill"><i></i> Серверы работают прямо сейчас</p>
+      <h1>Интернет без границ и без слежки</h1>
+      <p class="lead">Включите защищённое соединение в один клик. Выберите страну сервера, и весь трафик пойдёт через зашифрованный туннель.</p>
+      <div class="cta">
+        <a class="btn" href="#pricing">Попробовать за 30 ₽</a>
+        <a class="btn btn-ghost" href="#locations">Выбрать страну</a>
+      </div>
+      <ul class="facts">
+        <li><b>4</b> страны</li>
+        <li><b>5 дней</b> тест</li>
+        <li><b>160 ₽</b> в месяц</li>
+      </ul>
+    </div>
+
+    <div class="route card" aria-label="Схема подключения">
+      <div class="route-head"><span>Ваш маршрут</span><span class="live" id="routeStatus">Защищено</span></div>
+      <div class="route-line">
+        <div class="node"><span class="dot"></span><small>Вы</small></div>
+        <div class="tunnel" aria-hidden="true"><svg viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10H200" /></svg><em><i class='bx bxs-lock-open'></i> Vless V6.5</em></div>
+        <div class="node end"><span class="flag" id="routeFlag">🇩🇪</span><small id="routeName">Германия</small></div>
+      </div>
+      <div class="chips" role="tablist" aria-label="Выбор страны">
+        <button role="tab" class="chip on" data-flag="🇩🇪" data-name="Германия" aria-selected="true">🇩🇪 Германия</button>
+        <button role="tab" class="chip" data-flag="🇫🇮" data-name="Финляндия" aria-selected="false">🇫🇮 Финляндия</button>
+        <button role="tab" class="chip" data-flag="🇵🇱" data-name="Польша" aria-selected="false">🇵🇱 Польша</button>
+        <button role="tab" class="chip" data-flag="🇦🇱" data-name="Албания" aria-selected="false">🇦🇱 Албания</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="tech">
+    <h2>Технологии, на которых всё держится</h2>
+    <p class="sub">Современные протоколы и шифрование. Никакой магии, только проверенные решения.</p>
+    <div class="grid tech">
+      <article class="card"><span class="ico"><i class='bx bx-rocket' ></i></span><h3>Vless, gRPC, xHTTP</h3><p>Быстрые современные протоколы: высокая скорость и низкая задержка даже на мобильной сети.</p></article>
+      <article class="card"><span class="ico"><i class='bx bx-check-shield'></i></span><h3>ButovskyGuard</h3><p>Ваши данные защищены на уровне, которому доверяют банки и госструктуры.</p></article>
+      <article class="card"><span class="ico"><i class='bx bx-map' ></i></span><h3>Умная моршрутизация</h3><p>При запуске приложений, проверяющих наличие работающего VPN, ваш IP-адрес будет меняться на российский</p></article>
+      <article class="card"><span class="ico"><i class='bx bx-git-branch' ></i></span><h3>Без логов</h3><p>Мы не храним историю посещённых сайтов и содержимое вашего трафика.</p></article>
+      <article class="card"><span class="ico"><i class='bx bx-devices' ></i></span><h3>Все устройства</h3><p>iOS, Android, Windows, macOS и Linux. Один ключ работает на всех ваших устройствах.</p></article>
+      <article class="card"><span class="ico"><i class='bx bxs-plane-alt'></i></span><h3>Безлимитный трафик</h3><p>Смотрите видео, играйте и скачивайте без ограничений по объёму.</p></article>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="locations">
+    <h2>Четыре локации на выбор</h2>
+    <p class="sub">Переключайтесь между странами в любой момент без доплат.</p>
+    <div class="grid loc">
+      <article class="card loc-card"><span class="big">🇦🇱</span><h3>Албания</h3><p>Тирана</p></article>
+      <article class="card loc-card"><span class="big">🇩🇪</span><h3>Германия</h3><p>Франкфурт</p></article>
+      <article class="card loc-card"><span class="big">🇫🇮</span><h3>Финляндия</h3><p>Хельсинки</p></article>
+      <article class="card loc-card"><span class="big">🇵🇱</span><h3>Польша</h3><p>Варшава</p></article>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="pricing">
+    <h2>Тарифы без сюрпризов</h2>
+    <p class="sub">Все страны и все технологии входят в оба тарифа.</p>
+    <div class="grid price">
+      <article class="card plan">
+        <h3>Тестовый</h3>
+        <p class="muted">Чтобы убедиться, что всё работает</p>
+        <p class="cost"><b>30</b> ₽ <small>за 5 дней</small></p>
+        <ul class="ticks"><li>4 локации</li><li>Все протоколы</li><li>Безлимитный трафик</li><li>До 3 устройств</li></ul>
+        <a class="btn btn-ghost full" href="#" data-plan="Тестовый">Начать тест</a>
+      </article>
+      <article class="card plan hot">
+        <span class="badge">Выгодно</span>
+        <h3>1 месяц</h3>
+        <p class="muted">Полный доступ без ограничений</p>
+        <p class="cost"><b>160</b> ₽ <small>за 30 дней</small></p>
+        <ul class="ticks"><li>4 локации</li><li>Все протоколы</li><li>Безлимитный трафик</li><li>До 10 устройств</li></ul>
+        <a class="btn full" href="#" data-plan="1 месяц">Купить на месяц</a>
+      </article>
+      <article class="card plan hot">
+        <span class="badge">Полный доступ без ограничений</span>
+        <h3>3 месяца</h3>
+        <p class="muted">Полный доступ без ограничений</p>
+        <p class="cost"><b>480</b> ₽ <small>за 90 дней</small></p>
+        <ul class="ticks"><li>4 локации</li><li>Все протоколы</li><li>Безлимитный трафик</li><li>До 10 устройств</li></ul>
+        <a class="btn full" href="#" data-plan="1 месяц">Купить на месяц</a>
+      </article>
+      <article class="card plan hot">
+        <span class="badge">Полный доступ без ограничений</span>
+        <h3>5 месяцев</h3>
+        <p class="muted">Полный доступ без ограничений</p>
+        <p class="cost"><b>799</b> ₽ <small>за 150 дней</small></p>
+        <ul class="ticks"><li>4 локации</li><li>Все протоколы</li><li>Безлимитный трафик</li><li>До 10 устройств</li></ul>
+        <a class="btn full" href="#" data-plan="1 месяц">Купить на месяц</a>
+      </article>
+      <article class="card plan hot">
+        <span class="badge">Полный доступ без ограничений</span>
+        <h3>1 год</h3>
+        <p class="muted">Полный доступ без ограничений</p>
+        <p class="cost"><b>1099</b> ₽ <small>за 360 дней</small></p>
+        <ul class="ticks"><li>4 локации</li><li>Все протоколы</li><li>Безлимитный трафик</li><li>До 10 устройств</li></ul>
+        <a class="btn full" href="#" data-plan="1 месяц">Купить на месяц</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap sec narrow" id="faq">
+    <h2>Частые вопросы</h2>
+    <details><summary>Как начать пользоваться?</summary><p>Выберите тариф, оплатите и получите ключ. Добавьте его в приложение и нажмите «Подключиться».</p></details>
+    <details><summary>Можно ли сменить страну?</summary><p>Да, в любой момент и сколько угодно раз. Доплачивать не нужно.</p></details>
+    <details><summary>Что будет после тестового периода?</summary><p>Через 5 дней доступ закончится. Продлевать автоматически мы не будем.</p></details>
+    <details><summary>Хранятся ли мои данные?</summary><p>Мы не ведём логи посещённых сайтов и содержимого трафика.</p></details>
+  </section>
+
+  <section class="wrap">
+    <div class="final card">
+      <h2>Включите защиту за минуту</h2>
+      <p>Тест на 5 дней стоит 30 ₽. Оцените скорость сами.</p>
+      <a class="btn" href="#pricing">Выбрать тариф</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>© <span id="year">2026</span> Butovsky VPN</span>
+  <a href="#top">Наверх</a>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/main.js"></script>
+</body>
+</html>
