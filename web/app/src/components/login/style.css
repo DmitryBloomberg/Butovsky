@@ -857,3 +857,10 @@ body,
 
 
 
+
+/* Выбор: вход или регистрация */
+.auth .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 16px; border-radius: 14px; background: #ffffff0f; }
+.auth .mode-tabs button { border: 0; border-radius: 10px; padding: 10px; background: transparent; color: #eeeaff; font: inherit; cursor: pointer; }
+.auth .mode-tabs button.is-active { background: #ffb547; color: #0d0b2e; font-weight: 600; }
+.auth .auth-error { margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; background: #ff7a8a22; border: 1px solid #ff7a8a66; color: #ffd5da; }
+.auth .auth-error button { display: block; margin-top: 6px; padding: 0; border: 0; background: none; color: #ffb547; font: inherit; text-decoration: underline; cursor: pointer; }

@@ -46,9 +46,7 @@ function splitPrice(str) {
 export default function PricingPanel({ onSelect, onPurchase }) {
   // По умолчанию выбираем популярный тариф «6 месяцев»
   const [selected, setSelected] = useState('6 месяцев');
-  const [contact, setContact] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('sbp');
-  const [promo, setPromo] = useState('');
   const [agreed, setAgreed] = useState(true);
   const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'success'
   const [error, setError] = useState('');
@@ -185,7 +183,7 @@ export default function PricingPanel({ onSelect, onPurchase }) {
             <h3>Заказ сформирован!</h3>
             <p>
               Тариф <b>«{activeTerm}»</b> ({activePrice}). Мы подготовили ссылку на оплату
-              и отправили копию на <b>{contact}</b>.
+              и отправим ключ на почту аккаунта.
             </p>
             <button
               type="button"
@@ -221,22 +219,10 @@ export default function PricingPanel({ onSelect, onPurchase }) {
                 </div>
               </div>
 
-              {/* 2. Контакт для получения ключа */}
+              {/* 2. Куда придёт ключ */}
               <div className="field-group">
-                <label className="field-label" htmlFor="vpn-contact">
-                  2. Куда отправить ключ доступа
-                </label>
-                <input
-                  id="vpn-contact"
-                  type="text"
-                  className="field-input"
-                  placeholder="name@example.com или @username в Telegram"
-                  value={contact}
-                  onChange={(e) => {
-                    setContact(e.target.value);
-                    if (error) setError('');
-                  }}
-                />
+                <span className="field-label">2. Куда придёт ключ доступа</span>
+                <p>На почту вашего аккаунта. Он также появится в <a href="/cabinet">личном кабинете</a>.</p>
               </div>
 
               {/* 3. Способ оплаты */}
@@ -274,16 +260,6 @@ export default function PricingPanel({ onSelect, onPurchase }) {
                   <span>{activeDetails.discount}</span>
                 </div>
               )}
-
-              <div className="promo-box">
-                <input
-                  type="text"
-                  className="field-input promo-input"
-                  placeholder="Промокод (если есть)"
-                  value={promo}
-                  onChange={(e) => setPromo(e.target.value)}
-                />
-              </div>
 
               <div className="plan-divider" />
 

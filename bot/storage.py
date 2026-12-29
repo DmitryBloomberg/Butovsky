@@ -1,7 +1,7 @@
 """
 Файл с данными пользователей (users_data.json) для переезда на другой сервер.
 
-В него попадают клиенты, админы, блокировки, заказы, промокоды и подписки из панели
+В него попадают клиенты, админы, блокировки, заказы, аккаунты (хеши паролей) и подписки из панели
 (вместе с ключами). Настройки и секреты (kylt.env) в файл НЕ попадают.
 
 Если бот запускается с пустой базой и файл лежит в папке данных — всё загрузится само.
@@ -11,7 +11,7 @@ import logging
 import os
 import time
 
-log = logging.getLogger("KYLT.storage")
+log = logging.getLogger("butovsky.storage")
 
 FILE_NAME = "users_data.json"
 FORMAT = "kylt-backup-1"
@@ -21,7 +21,7 @@ TABLES = {
     "users": (("tg_id", "username", "full_name", "created_at", "reachable"), "tg_id"),
     "admins": (("tg_id", "added_by", "added_at"), "tg_id"),
     "blocked": (("tg_id", "blocked_by", "blocked_at"), "tg_id"),
-    "promo_users": (("tg_id", "activated_at"), "tg_id"),
+    "web_users": (("id", "email", "salt", "hash", "tg_id", "cid", "created_at"), "id"),
     # id заказа не переносим: на новом сервере он назначается заново
     "orders": (("tg_id", "tariff", "transaction_id", "pay_url", "status", "created_at",
                 "next_check", "target_expire", "admin_warned", "amount"), "transaction_id"),
@@ -45,7 +45,6 @@ def init_tables(db):
     # клиенты, которые были в базе до появления таблицы users
     db.execute("INSERT OR IGNORE INTO users(tg_id,created_at) "
                "SELECT tg_id, MIN(created_at) FROM orders GROUP BY tg_id")
-    db.execute("INSERT OR IGNORE INTO users(tg_id,created_at) SELECT tg_id, activated_at FROM promo_users")
     db.commit()
 
 
@@ -69,7 +68,7 @@ def export(db, data_dir: str) -> str:
     data = {"format": FORMAT, "saved_at": time.time()}
     for table, (cols, key) in TABLES.items():
         rows = db.execute(f"SELECT {','.join(cols)} FROM {table} ORDER BY {key}")
-        data[table] = [dict(r) for r in rows]
+        data[table] = [{k: v.hex() if isinstance(v, bytes) else v for k, v in dict(r).items()} for r in rows]
     data["subscriptions"] = subscriptions(db)
 
     path = os.path.join(data_dir, FILE_NAME)
@@ -98,6 +97,8 @@ def restore(db, raw: bytes) -> dict:
                 added[table] = 0
                 for row in data.get(table, []):
                     values = [row.get(c) for c in cols]
+                    if table == "web_users":
+                        values = [bytes.fromhex(v) if c in ("salt", "hash") else v for c, v in zip(cols, values)]
                     # старые неоплаченные счета не оживляем
                     if table == "orders" and row.get("status") == "pending" \
                             and time.time() - row["created_at"] > 86400:

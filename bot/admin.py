@@ -20,7 +20,7 @@ from aiogram.types import CallbackQuery, FSInputFile, Message
 
 import storage
 
-log = logging.getLogger("KYLT.admin")
+log = logging.getLogger("butovsky.admin")
 
 PAGE = 10                     # записей на странице списка
 SYNC_EVERY = 3600             # как часто перечитывать подписки из панели, сек
@@ -58,7 +58,9 @@ def is_admin(tg_id: int) -> bool:
 
 
 def is_blocked(tg_id: int) -> bool:
-    return not is_admin(tg_id) and core.one("SELECT 1 FROM blocked WHERE tg_id=?", tg_id) is not None
+    ids = core.accounts.ids_of(tg_id)   # блокировка действует на весь аккаунт
+    return not any(map(is_admin, ids)) and any(
+        core.one("SELECT 1 FROM blocked WHERE tg_id=?", i) for i in ids)
 
 
 class Gatekeeper(BaseMiddleware):
@@ -93,7 +95,8 @@ class Gatekeeper(BaseMiddleware):
 # ============================ ПОМОЩНИКИ ============================
 def name_of(tg_id: int) -> str:
     u = core.one("SELECT username, full_name FROM users WHERE tg_id=?", tg_id)
-    title = html.escape((u and u["full_name"]) or "Без имени")
+    acc = core.accounts.by_cid(tg_id) or core.accounts.by_tg(tg_id)
+    title = html.escape((u and u["full_name"]) or (acc and acc["email"]) or "Без имени")
     if u and u["username"]:
         title += f" @{u['username']}"
     return f"{title} (<code>{tg_id}</code>)"
@@ -114,7 +117,7 @@ async def all_panel_users() -> list:
         data = await core.panel("GET", f"/users?start={start}&size=500")
         for u in data["users"]:
             tail = u["username"][3:]
-            if u["username"].startswith("tg_") and tail.isdigit():
+            if u["username"].startswith("tg_") and tail.lstrip("-").isdigit():
                 result.append({**u, "telegramId": int(tail)})
         start += len(data["users"])
         if not data["users"] or start >= data["total"]:
@@ -170,7 +173,7 @@ PAID_SQL = "SELECT COUNT(*) FROM orders WHERE status='done'"
 def menu_text() -> str:
     count = lambda sql: core.one(sql)[0]
     return ("<b>Админ-панель</b>\n\n"
-            f"👥 Клиентов: {count('SELECT COUNT(*) FROM users')}\n"
+            f"👥 Клиентов: {count('SELECT COUNT(*) FROM users WHERE tg_id>0')}\n"
             f"🚫 Заблокировано: {count('SELECT COUNT(*) FROM blocked')}\n"
             f"💰 Оплачено заказов: {count(PAID_SQL)}")
 
@@ -195,7 +198,7 @@ def pager(prefix: str, page: int, total: int) -> list:
 async def cmd_admin(message: Message, state: FSMContext):
     uid = message.from_user.id
     if not is_admin(uid):
-        await message.answer(core.promo(core.WELCOME, uid), reply_markup=core.main_kb())
+        await message.answer(core.WELCOME, reply_markup=core.main_kb())
         return
     await state.clear()
     await message.answer(menu_text(), reply_markup=menu_kb(uid))
@@ -250,7 +253,7 @@ async def admin_button(callback: CallbackQuery, state: FSMContext, bot: Bot):
         await show_admins(callback)
     elif action == "data":
         await show("<b>Файл данных пользователей</b>\n\n"
-                   "Клиенты, админы, блокировки, заказы, промокоды и подписки с ключами. "
+                   "Клиенты, аккаунты, админы, блокировки, заказы и подписки с ключами. "
                    "Копия приходит вам в этот чат раз в сутки. Никому её не пересылайте.",
                    back_kb([core.btn("⬇️ Скачать сейчас", "adm:export")],
                            [core.btn("⬆️ Загрузить файл", "adm:import")],
@@ -408,10 +411,11 @@ async def start_broadcast(callback: CallbackQuery, state: FSMContext, bot: Bot, 
         return
     await state.clear()   # сразу: двойное нажатие не отправит дважды
     ids = [r["tg_id"] for r in core.db.execute(
-        "SELECT tg_id FROM users WHERE reachable=1 AND tg_id NOT IN (SELECT tg_id FROM blocked)")]
+        "SELECT tg_id FROM users WHERE reachable=1 AND tg_id>0")
+        if not is_blocked(r["tg_id"])]
     if audience != "all":
         try:
-            active = {u["telegramId"] for u in await active_subscriptions()}
+            active = {core.accounts.chat_of(u["telegramId"]) for u in await active_subscriptions()}
         except core.APIError:
             await core.show(callback, "⚠️ Панель не ответила, рассылка не начата.", back_kb())
             return
@@ -469,7 +473,7 @@ async def got_file(message: Message, state: FSMContext, bot: Bot):
     await state.clear()
     storage.export(core.db, core.DATA_DIR)
     await message.answer(
-        f"✅ Загружено.\nКлиентов: {added['users']}, заказов: {added['orders']}, "
+        f"✅ Загружено.\nАккаунтов: {added['web_users']}, клиентов: {added['users']}, заказов: {added['orders']}, "
         f"админов: {added['admins']}, блокировок: {added['blocked']}, подписок: {added['subscriptions']}.",
         reply_markup=back_kb())
 
@@ -491,6 +495,8 @@ async def restore_keys() -> str:
             body = {k: sub[k] for k in storage.SUB_FIELDS
                     if k not in ("subscriptionUrl", "status") and sub.get(k) is not None}
             body["activeInternalSquads"] = squads
+            if tg_id < 0:
+                body.pop("telegramId", None)
             disabled = sub["status"] == "DISABLED" or is_blocked(tg_id)
             try:
                 user = await core.panel("POST", "/users", body)

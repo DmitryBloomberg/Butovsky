@@ -1,14 +1,9 @@
 """
-КУЛЬТ — Telegram-бот мастерской красоты.
+Butovsky VPN — Telegram-бот.
 
-/start — приветствие и две кнопки:
-  «Записаться» — онлайн-запись YCLIENTS;
-  «Наш VPN»    — тарифы, оплата через Platega, выдача ключа из панели Remnawave.
-
+/start — приветствие и меню: тарифы VPN, ключ и профиль (вход и регистрация по почте).
 /admin — админ-панель (admin.py), файл данных для переезда — storage.py.
-
-Промокод KYLT (-50%) активируется кнопкой или по ссылке https://t.me/<бот>?start=KYLT
-и сохраняется за клиентом. Админ может получить ссылку командой /link.
+Аккаунты общие с сайтом (accounts.py), письма с ключом — mail.py.
 
 Оплата проверяется автоматически: бот сам опрашивает Platega (webhook и callback URL не нужны).
 """
@@ -33,16 +28,19 @@ from aiogram.types import (
     BotCommand, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message,
 )
 
+import accounts
 import admin
+import mail
+import profile_menu
 import site_web
 
-log = logging.getLogger("KYLT")
+log = logging.getLogger("butovsky")
 
 # ============================ НАСТРОЙКИ ============================
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 ADMIN_ID = os.environ.get("ADMIN_ID", "")
 DATA_DIR = os.environ.get("KYLT_DATA_DIR", ".")
-BOOKING_URL = "https://n1952844.yclients.ru"
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 
 PLATEGA_URL = os.environ.get("PLATEGA_URL", "https://app.platega.io").rstrip("/")
 PLATEGA_MERCHANT_ID = os.environ.get("PLATEGA_MERCHANT_ID", "")
@@ -60,23 +58,19 @@ SLOW_CHECK_EVERY = 300    # для платежей старше 30 минут
 GIVE_UP_AFTER = 86400     # через сутки неоплаченный счёт закрывается
 
 WELCOME = (
-    "Добро пожаловать в мастерскую красоты Культ!\n"
-    "В данный момент запись доступна через наш сайт 👇"
+    "👋 Добро пожаловать в <b>Butovsky VPN</b>!\n\n"
+    "Выберите тариф или откройте профиль, чтобы войти: аккаунт общий с сайтом."
 )
 
 # код тарифа: (название, месяцев, цена в рублях)
 TARIFFS = {
-    "1m": ("1 Месяц", 1, 200),
-    "3m": ("3 Месяца", 3, 580),
-    "6m": ("6 Месяцев", 6, 1100),
-    "1y": ("1 Год", 12, 1980),
+    "1m": ("1 Месяц", 1, 100),
+    "3m": ("3 Месяца", 3, 290),
+    "6m": ("6 Месяцев", 6, 550),
+    "1y": ("1 Год", 12, 990),
 }
 # снятые с продажи тарифы: нужны, чтобы выдать ключ по ранее созданным счетам
 OLD_TARIFFS = {"5m": ("5 Месяцев", 5, 499)}
-
-# промокод и скидка в процентах; число активаций не ограничено
-PROMO = "KYLT"
-DISCOUNT = 50
 
 SUPPORT = "@DmitryBloomberg"
 
@@ -101,8 +95,6 @@ CREATE TABLE IF NOT EXISTS orders(
 """)
 if "amount" not in [c[1] for c in db.execute("PRAGMA table_info(orders)")]:
     db.execute("ALTER TABLE orders ADD COLUMN amount INTEGER")
-# кто активировал промокод
-db.execute("CREATE TABLE IF NOT EXISTS promo_users(tg_id INTEGER PRIMARY KEY, activated_at REAL NOT NULL)")
 db.commit()
 
 
@@ -116,42 +108,8 @@ def run(sql: str, *args):
     return cur
 
 
-# ============================ ПРОМОКОД ============================
-def has_promo(tg_id: int) -> bool:
-    return one("SELECT 1 FROM promo_users WHERE tg_id=?", tg_id) is not None
-
-
-def activate_promo(tg_id: int):
-    run("INSERT OR IGNORE INTO promo_users(tg_id,activated_at) VALUES(?,?)", tg_id, time.time())
-
-
-def discounted(price: int) -> int:
-    return price * (100 - DISCOUNT) // 100   # копейки округляются в пользу клиента
-
-
-def strike(text) -> str:
-    """Зачёркивание для кнопок: HTML-теги в них не работают."""
-    return "".join(ch + "\u0336" for ch in str(text))
-
-
-def promo(text: str, tg_id: int) -> str:
-    """Добавляет к сообщению напоминание о промокоде."""
-    if has_promo(tg_id):
-        line = f"✅ Промокод <b>{PROMO}</b> активирован: скидка {DISCOUNT}% на все тарифы!"
-    else:
-        line = f"🎁 Есть промокод <b>{PROMO}</b> — он даёт скидку {DISCOUNT}%!"
-    return f"{text}\n\n{line}"
-
-
-def price_list() -> str:
-    return "\n".join(f"• {name} — <s>{price} ₽</s> <b>{discounted(price)} ₽</b>"
-                     for name, _, price in TARIFFS.values())
-
-
-def vpn_text(tg_id: int) -> str:
-    if has_promo(tg_id):
-        return promo(f"Выберите тариф VPN:\n\n{price_list()}", tg_id)
-    return promo("Выберите тариф VPN:", tg_id)
+def vpn_text() -> str:
+    return "Выберите тариф VPN:"
 
 
 # ============================ API ============================
@@ -221,6 +179,16 @@ def to_iso(ts: float) -> str:
     return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
+async def set_expiry(user: dict, ts: float):
+    """Ставит подписке новый срок."""
+    body = {"expireAt": to_iso(ts), "status": "ACTIVE"}
+    if user.get("uuid"):
+        body["uuid"] = user["uuid"]
+    else:
+        body["username"] = user["username"]
+    return await panel("PATCH", "/users", body)
+
+
 async def grant(order) -> dict:
     """Создаёт или продлевает подписку. Повторный вызов для того же заказа срок не удваивает."""
     tg_id = order["tg_id"]
@@ -257,15 +225,11 @@ def btn(text: str, cb: str = None, url: str = None) -> InlineKeyboardButton:
 
 
 def main_kb():
-    return kb([btn("Записаться", url=BOOKING_URL)], [btn("Наш VPN", "vpn")])
+    return kb([btn("🛡 Тарифы VPN", "vpn")], [btn("🔑 Мой ключ", "mykey"), btn("👤 Профиль", "profile")])
 
 
-def vpn_kb(tg_id: int):
-    active = has_promo(tg_id)
-    rows = []
-    for code, (name, _, price) in TARIFFS.items():
-        cost = f"{strike(price)} {discounted(price)} ₽" if active else f"{price} рублей"
-        rows.append([btn(f"{name} — {cost}", f"tariff:{code}")])
+def vpn_kb():
+    rows = [[btn(f"{name} — {price} ₽", f"tariff:{code}")] for code, (name, _, price) in TARIFFS.items()]
     return kb(*rows, [btn("🔑 Мой ключ", "mykey")], [btn("⬅️ Назад", "home")])
 
 
@@ -304,7 +268,8 @@ def key_text(user: dict, title: str) -> str:
 
 # ============================ ОПЛАТА ============================
 async def notify(bot: Bot, chat_id, text: str, markup=None):
-    if str(chat_id).startswith("-"):   # клиент сайта, не Telegram
+    chat_id = accounts.chat_of(int(chat_id))
+    if chat_id is None:   # клиент только сайта
         return
     try:
         await bot.send_message(chat_id, text, reply_markup=markup)
@@ -346,12 +311,11 @@ async def process(bot: Bot, order_id: int) -> str:
                 if ADMIN_ID:
                     await notify(bot, ADMIN_ID, f"⚠️ Заказ {order_id} (клиент {order['tg_id']}) оплачен, но ключ "
                                                 f"не выдан: {html.escape(str(e))}\nБот повторит попытку сам.")
-                await notify(bot, order["tg_id"], promo("Оплата получена ✅ Ключ пришлём чуть позже.", order["tg_id"]))
+                await notify(bot, order["tg_id"], "Оплата получена ✅ Ключ пришлём чуть позже.")
             return "paid"
         run("UPDATE orders SET status='done' WHERE id=?", order_id)
-    if order["tg_id"] < 0:
-        await site_web.send_key(order["tg_id"], user)
-    await notify(bot, order["tg_id"], promo(key_text(user, "✅ Оплата получена!"), order["tg_id"]), key_kb(user))
+        mail.queue(order["tg_id"])   # письмо уйдёт из фонового цикла и повторится при ошибке
+    await notify(bot, order["tg_id"], key_text(user, "✅ Оплата получена!"), key_kb(user))
     name, _, price = {**OLD_TARIFFS, **TARIFFS}[order["tariff"]]
     price = price if order["amount"] is None else order["amount"]
     if ADMIN_ID:
@@ -371,6 +335,15 @@ async def check_payments(bot: Bot):
             log.warning("проверка заказа %s: %s", o["id"], e)
 
 
+async def mail_loop(bot: Bot):
+    while True:
+        try:
+            await mail.send_pending(bot)
+        except Exception:
+            log.exception("mail loop")
+        await asyncio.sleep(CHECK_EVERY)
+
+
 async def payment_loop(bot: Bot):
     while True:
         try:
@@ -386,34 +359,8 @@ router.message.filter(F.chat.type == "private")
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message, command: CommandObject):
-    uid = message.from_user.id
-    # переход по специальной ссылке ?start=KYLT
-    if (command.args or "").strip().casefold() == PROMO.casefold():
-        await send_activated(message, uid)
-        return
-    await message.answer(promo(WELCOME, uid), reply_markup=main_kb())
-
-
-async def send_activated(message: Message, uid: int):
-    activate_promo(uid)
-    await message.answer(f"🎉 Скидка {DISCOUNT}% активирована!\n\n{vpn_text(uid)}", reply_markup=vpn_kb(uid))
-
-
-@router.message(Command("link"))
-async def cmd_link(message: Message, bot: Bot):
-    uid = message.from_user.id
-    if not admin.is_admin(uid):
-        await message.answer(promo(WELCOME, uid), reply_markup=main_kb())
-        return
-    me = await bot.me()
-    await message.answer(f"Ссылка со скидкой:\nhttps://t.me/{me.username}?start={PROMO}")
-
-
-@router.message(F.text.func(lambda t: t.strip().casefold() == PROMO.casefold()))
-async def typed_promo(message: Message):
-    # клиент написал промокод сообщением
-    await send_activated(message, message.from_user.id)
+async def cmd_start(message: Message):
+    await message.answer(WELCOME, reply_markup=main_kb())
 
 
 async def show(callback: CallbackQuery, text: str, markup: InlineKeyboardMarkup):
@@ -426,42 +373,31 @@ async def show(callback: CallbackQuery, text: str, markup: InlineKeyboardMarkup)
 
 @router.callback_query(F.data == "vpn")
 async def show_vpn(callback: CallbackQuery):
-    uid = callback.from_user.id
     await callback.answer()
-    await show(callback, vpn_text(uid), vpn_kb(uid))
-
-
-async def show_tariff(callback: CallbackQuery, code: str):
-    """Экран тарифа: до активации — кнопка промокода, после — цена со скидкой и оплата."""
-    uid = callback.from_user.id
-    name, _, price = TARIFFS[code]
-    if not has_promo(uid):
-        await show(callback, promo(f"Тариф: {name} — {price} рублей.\n\n"
-                                   "Нажмите кнопку ниже, чтобы активировать скидку.", uid),
-                   kb([btn(f"🎁 Активировать промокод {PROMO}", f"promo:{code}")],
-                      [btn("⬅️ Назад", "vpn")]))
-        return
-    amount = discounted(price)
-    await show(callback, promo(f"Тариф: {name} — <s>{price}</s> <b>{amount} рублей</b>.", uid),
-               kb([btn(f"💳 Перейти к оплате — {strike(price)} {amount} ₽", f"pay:{code}")],
-                  [btn("⬅️ Назад", "vpn")]))
+    await show(callback, vpn_text(), vpn_kb())
 
 
 @router.callback_query(F.data.startswith("tariff:"))
 async def choose_tariff(callback: CallbackQuery):
     await callback.answer()
     code = callback.data.split(":", 1)[1]
-    if code in TARIFFS:
-        await show_tariff(callback, code)
+    if code not in TARIFFS:
+        return
+    name, _, price = TARIFFS[code]
+    await show(callback, f"Тариф: {name} — <b>{price} рублей</b>.",
+               kb([btn(f"💳 Перейти к оплате — {price} ₽", f"pay:{code}")], [btn("⬅️ Назад", "vpn")]))
 
 
-@router.callback_query(F.data.startswith("promo:"))
-async def press_promo(callback: CallbackQuery):
-    code = callback.data.split(":", 1)[1]
-    activate_promo(callback.from_user.id)
-    await callback.answer(f"Скидка {DISCOUNT}% активирована!")
-    if code in TARIFFS:
-        await show_tariff(callback, code)
+async def client_id(callback: CallbackQuery) -> Optional[int]:
+    """ID клиента для покупок и ключа; None — сначала нужно войти (или доступ закрыт)."""
+    cid = accounts.cid_of(callback.from_user.id)
+    if cid is None:
+        await callback.message.answer("Ваша подписка привязана к аккаунту. Войдите в него.",
+                                      reply_markup=kb([btn("🔐 Войти", "auth:login")]))
+    elif admin.is_blocked(cid):
+        await callback.message.answer(f"Доступ ограничен. Поддержка: {SUPPORT}")
+        return None
+    return cid
 
 
 async def get_order(bot: Bot, uid: int, code: str, amount: int, return_url: str = None):
@@ -498,27 +434,25 @@ def pay_kb(order):
 @router.callback_query(F.data.startswith("pay:"))
 async def pay(callback: CallbackQuery, bot: Bot):
     await callback.answer()
-    uid = callback.from_user.id
     code = callback.data.split(":", 1)[1]
     if code not in TARIFFS:
         return
-    if not has_promo(uid):   # кнопка из старого сообщения
-        await show_tariff(callback, code)
+    cid = await client_id(callback)
+    if cid is None:
         return
     name, _, price = TARIFFS[code]
-    amount = discounted(price)
-    order = await get_order(bot, uid, code, amount)
+    order = await get_order(bot, cid, code, price)
     if not order:
-        await callback.message.answer(promo("Не получилось создать платёж. Попробуйте позже.", uid))
+        await callback.message.answer("Не получилось создать платёж. Попробуйте позже.")
         return
-    await show(callback, promo(f"Тариф: {name} — <s>{price}</s> <b>{amount} рублей</b>.\n\n"
-                               "После оплаты ключ придёт сюда автоматически.", uid), pay_kb(order))
+    await show(callback, f"Тариф: {name} — <b>{price} рублей</b>.\n\n"
+                         "После оплаты ключ придёт сюда автоматически.", pay_kb(order))
 
 
 @router.callback_query(F.data.startswith("check:"))
 async def check_one(callback: CallbackQuery, bot: Bot):
     order = one("SELECT * FROM orders WHERE id=? AND tg_id=?",
-                callback.data.split(":", 1)[1], callback.from_user.id)
+                callback.data.split(":", 1)[1], accounts.cid_of(callback.from_user.id))
     if not order:
         await callback.answer("Заказ не найден", show_alert=True)
         return
@@ -527,39 +461,39 @@ async def check_one(callback: CallbackQuery, bot: Bot):
         status = await process(bot, order["id"])
     except APIError as e:
         log.warning("проверка: %s", e)
-        await callback.message.answer(promo("Не удалось проверить оплату. Бот повторит проверку сам.",
-                                             callback.from_user.id))
+        await callback.message.answer("Не удалось проверить оплату. Бот повторит проверку сам.")
         return
     texts = {
         "pending": "Оплата пока не поступила. Как только поступит, ключ придёт сам.",
         "paid": "Оплата получена, готовим ключ. Он придёт сюда.",
         "canceled": "Платёж отменён или истёк. Выберите тариф ещё раз.",
-        "done": "Заказ уже выполнен: ключ есть в разделе «Наш VPN» → «Мой ключ».",
+        "done": "Заказ уже выполнен: ключ есть в разделе «Мой ключ».",
     }
-    await callback.message.answer(promo(texts[status], callback.from_user.id))
+    await callback.message.answer(texts[status])
 
 
 @router.callback_query(F.data == "mykey")
 async def my_key(callback: CallbackQuery):
     await callback.answer()
-    uid = callback.from_user.id
+    cid = await client_id(callback)
+    if cid is None:
+        return
     try:
-        user = await panel_user(uid)
+        user = await panel_user(cid)
     except APIError as e:
         log.warning("мой ключ: %s", e)
-        await callback.message.answer(promo("Не получилось получить ключ. Попробуйте позже.", uid))
+        await callback.message.answer("Не получилось получить ключ. Попробуйте позже.")
         return
     if not user or parse_iso(user["expireAt"]) < time.time():
-        await callback.message.answer(promo("У вас нет активной подписки. Выберите тариф.", uid),
-                                      reply_markup=vpn_kb(uid))
+        await callback.message.answer("У вас нет активной подписки. Выберите тариф.", reply_markup=vpn_kb())
         return
-    await callback.message.answer(promo(key_text(user, "🔑 Ваша подписка"), uid), reply_markup=key_kb(user))
+    await callback.message.answer(key_text(user, "🔑 Ваша подписка"), reply_markup=key_kb(user))
 
 
 @router.callback_query(F.data == "home")
 async def show_home(callback: CallbackQuery):
     await callback.answer()
-    await show(callback, promo(WELCOME, callback.from_user.id), main_kb())
+    await show(callback, WELCOME, main_kb())
 
 
 @router.callback_query()
@@ -569,7 +503,7 @@ async def old_button(callback: CallbackQuery):
 
 @router.message()
 async def fallback(message: Message):
-    await message.answer(promo(WELCOME, message.from_user.id), reply_markup=main_kb())
+    await message.answer(WELCOME, reply_markup=main_kb())
 
 
 async def main():
@@ -582,23 +516,26 @@ async def main():
     http = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30))
     bot = Bot(BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = Dispatcher()
-    admin.setup(sys.modules[__name__])
+    me = sys.modules[__name__]
+    accounts.init(me)   # раньше admin.setup: он может восстанавливать аккаунты из файла
+    mail.init(me)
+    profile_menu.setup(me)
+    admin.setup(me)
     gate = admin.Gatekeeper()
     dp.message.outer_middleware(gate)
     dp.callback_query.outer_middleware(gate)
     dp.include_router(admin.router)   # раньше основного: там обработчики «на всё остальное»
+    dp.include_router(profile_menu.router)
     dp.include_router(router)
     try:
-        await bot.set_my_commands([BotCommand(command="start", description="Главное меню")])
+        await bot.set_my_commands([BotCommand(command="start", description="Главное меню"),
+                                   BotCommand(command="profile", description="Профиль и вход")])
     except Exception as e:
         log.warning("set_my_commands: %s", e)
     await bot.delete_webhook()
-    try:
-        log.info("Ссылка со скидкой: https://t.me/%s?start=%s", (await bot.me()).username, PROMO)
-    except Exception as e:
-        log.warning("не удалось получить имя бота: %s", e)
     await site_web.start(sys.modules[__name__], bot)
-    tasks = [asyncio.create_task(payment_loop(bot)), asyncio.create_task(admin.backup_loop(bot))]
+    tasks = [asyncio.create_task(payment_loop(bot)), asyncio.create_task(mail_loop(bot)),
+             asyncio.create_task(admin.backup_loop(bot))]
     log.info("✅ Бот запущен")
     try:
         await dp.start_polling(bot)

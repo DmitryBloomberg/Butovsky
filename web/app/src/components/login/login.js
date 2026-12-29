@@ -8,6 +8,18 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
+  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const isRegister = mode === 'register';
+
+  const switchMode = (next) => {
+    setMode(next);
+    setStep(1);
+    setPassword('');
+    setShow(false);
+    setError('');
+  };
 
   // Состояние реактивного взлета с галочкой при переходе на следующий шаг
   const [isLaunching, setIsLaunching] = useState(false);
@@ -54,7 +66,7 @@ export default function Login() {
         mood: 'launch',
         text:
           step === 3
-            ? 'Поехали! Регистрация завершена!'
+            ? (isRegister ? 'Поехали! Регистрация завершена!' : 'Поехали в кабинет!')
             : 'Принято! Летим на следующий этап!',
       };
     }
@@ -76,7 +88,9 @@ export default function Login() {
       return {
         mood: 'idle',
         text:
-          'Привет, я Butovsky! Моя задача помочь тебе с регистрацией. Давай начнем?',
+          isRegister
+            ? 'Привет, я Butovsky! Помогу тебе зарегистрироваться. Начнём?'
+            : 'С возвращением! Введи почту от своего аккаунта.',
       };
     }
 
@@ -98,33 +112,43 @@ export default function Login() {
       }
       return {
         mood: 'eyes-closed',
-        text: `Я закрыл глаза! Придумай пароль минимум из 8 символов (введено: ${password.length}).`,
+        text: isRegister
+          ? `Я закрыл глаза! Придумай пароль минимум из 8 символов (введено: ${password.length}).`
+          : 'Я закрыл глаза! Вводи свой пароль.',
       };
     }
 
     return {
       mood: 'celebrate',
-      text:
-        'Ура! Форма заполнена верно. Регистрация заработает после подключения сервера.',
+      text: isRegister ? 'Ура! Аккаунт создан.' : 'Ура! Вход выполнен.',
     };
   };
 
   const handleNext = async (e) => {
     e.preventDefault();
+    setError('');
     if (step === 1 && email) {
       triggerStepTransition(2);
-    } else if (step === 2 && password.length >= 8) {
-      const res = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      if (!res.ok) {
-        alert((await res.json().catch(() => ({}))).error || 'Не удалось войти');
-        return;
+    } else if (step === 2 && password.length >= 8 && !busy) {
+      setBusy(true);
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode, email, password }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          setError(data.error || 'Не получилось. Попробуйте позже.');
+          return;
+        }
+        triggerStepTransition(3);
+        setTimeout(() => window.location.assign('/cabinet'), 1500);
+      } catch {
+        setError('Нет связи с сервером. Попробуйте ещё раз.');
+      } finally {
+        setBusy(false);
       }
-      triggerStepTransition(3);
-      setTimeout(() => window.location.assign('/cabinet'), 1500);
     }
   };
 
@@ -159,7 +183,36 @@ export default function Login() {
             <span className={step >= 3 ? 'active' : ''}>✓</span>
           </div>
 
-          <h1>Регистрация</h1>
+          <h1>{isRegister ? 'Регистрация' : 'Вход'}</h1>
+
+          {step < 3 && (
+            <div className="mode-tabs" role="tablist">
+              {[['login', 'Вход'], ['register', 'Регистрация']].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === id}
+                  className={mode === id ? 'is-active' : ''}
+                  onClick={() => switchMode(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {error && (
+            <div className="auth-error" role="alert">
+              {error}
+              {error.includes('уже зарегистрирован') && (
+                <button type="button" onClick={() => switchMode('login')}>Перейти ко входу</button>
+              )}
+              {error.includes('не найден') && (
+                <button type="button" onClick={() => switchMode('register')}>Перейти к регистрации</button>
+              )}
+            </div>
+          )}
 
           {step === 1 && (
             <div className="step-content">
@@ -184,13 +237,13 @@ export default function Login() {
           {step === 2 && (
             <div className="step-content">
               <label>
-                Шаг 2. Придумайте пароль
+                {isRegister ? 'Шаг 2. Придумайте пароль' : 'Шаг 2. Пароль'}
                 <input
                   type={show ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Не меньше 8 символов"
-                  autoComplete="new-password"
+                  autoComplete={isRegister ? 'new-password' : 'current-password'}
                   minLength={8}
                   required
                   autoFocus
@@ -220,12 +273,12 @@ export default function Login() {
                 <button
                   type="button"
                   className="btn-secondary"
-                  onClick={() => setStep(1)}
+                  onClick={() => { setStep(1); setError(''); }}
                 >
                   ← Назад
                 </button>
-                <button type="submit" className="btn-primary">
-                  Зарегистрироваться
+                <button type="submit" className="btn-primary" disabled={busy}>
+                  {isRegister ? 'Зарегистрироваться' : 'Войти'}
                 </button>
               </div>
             </div>
@@ -234,19 +287,8 @@ export default function Login() {
           {step === 3 && (
             <div className="step-content">
               <p className="success-text">
-                Аккаунт для <b>{email}</b> почти готов!
+                <b>{email}</b>: открываем личный кабинет…
               </p>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => {
-                  setStep(1);
-                  setPassword('');
-                  setShow(false);
-                }}
-              >
-                Перейти к выбору тарифа
-              </button>
             </div>
           )}
 
