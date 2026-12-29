@@ -70,31 +70,24 @@ export default function PricingPanel({ onSelect, onPurchase }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!contact.trim()) {
-      setError('Укажите Email или Telegram, куда отправить ключ доступа');
-      return;
-    }
     if (!agreed) {
       setError('Необходимо принять условия оферты');
       return;
     }
-
     setError('');
     setStatus('loading');
-
-    // Имитация запроса к платёжному шлюзу
-    setTimeout(() => {
-      setStatus('success');
-      onPurchase?.({
-        term: activeTerm,
-        price: activePrice,
-        contact: contact.trim(),
-        paymentMethod,
-        promo: promo.trim() || null,
-      });
-    }, 700);
+    const res = await fetch('/api/buy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ term: activeTerm }),
+    });
+    if (res.status === 401) return window.location.assign('/login');
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return window.location.assign(data.url);
+    setStatus('idle');
+    setError(data.error || 'Не удалось создать платёж');
   };
 
   return (

@@ -109,12 +109,22 @@ export default function Login() {
     };
   };
 
-  const handleNext = (e) => {
+  const handleNext = async (e) => {
     e.preventDefault();
     if (step === 1 && email) {
       triggerStepTransition(2);
     } else if (step === 2 && password.length >= 8) {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        alert((await res.json().catch(() => ({}))).error || 'Не удалось войти');
+        return;
+      }
       triggerStepTransition(3);
+      setTimeout(() => window.location.assign('/cabinet'), 1500);
     }
   };
 

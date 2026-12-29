@@ -34,6 +34,7 @@ from aiogram.types import (
 )
 
 import admin
+import site_web
 
 log = logging.getLogger("KYLT")
 
@@ -232,8 +233,10 @@ async def grant(order) -> dict:
         run("UPDATE orders SET target_expire=? WHERE id=?", target, order["id"])
     body = {"expireAt": to_iso(max(target, current)), "status": "ACTIVE"}
     if user is None:
-        body.update(username=f"tg_{tg_id}", telegramId=tg_id, description="Куплено в Telegram-боте",
+        body.update(username=f"tg_{tg_id}", description="Куплено в боте или на сайте",
                     trafficLimitStrategy="NO_RESET", activeInternalSquads=await squad_ids())
+        if tg_id > 0:
+            body["telegramId"] = tg_id
         return await panel("POST", "/users", body)
     if user.get("uuid"):
         body["uuid"] = user["uuid"]
@@ -301,6 +304,8 @@ def key_text(user: dict, title: str) -> str:
 
 # ============================ ОПЛАТА ============================
 async def notify(bot: Bot, chat_id, text: str, markup=None):
+    if str(chat_id).startswith("-"):   # клиент сайта, не Telegram
+        return
     try:
         await bot.send_message(chat_id, text, reply_markup=markup)
     except Exception as e:
@@ -344,9 +349,11 @@ async def process(bot: Bot, order_id: int) -> str:
                 await notify(bot, order["tg_id"], promo("Оплата получена ✅ Ключ пришлём чуть позже.", order["tg_id"]))
             return "paid"
         run("UPDATE orders SET status='done' WHERE id=?", order_id)
+    if order["tg_id"] < 0:
+        await site_web.send_key(order["tg_id"], user)
     await notify(bot, order["tg_id"], promo(key_text(user, "✅ Оплата получена!"), order["tg_id"]), key_kb(user))
     name, _, price = {**OLD_TARIFFS, **TARIFFS}[order["tariff"]]
-    price = order["amount"] or price
+    price = price if order["amount"] is None else order["amount"]
     if ADMIN_ID:
         await notify(bot, ADMIN_ID, f"💰 Оплата VPN: {name}, {price} ₽, клиент {order['tg_id']}")
     return "done"
@@ -457,7 +464,7 @@ async def press_promo(callback: CallbackQuery):
         await show_tariff(callback, code)
 
 
-async def get_order(bot: Bot, uid: int, code: str, amount: int):
+async def get_order(bot: Bot, uid: int, code: str, amount: int, return_url: str = None):
     """Возвращает неоплаченный счёт на ту же сумму или создаёт новый. None — ошибка Platega."""
     # повторное нажатие в течение 10 минут не плодит новые счета
     order = one("SELECT * FROM orders WHERE tg_id=? AND tariff=? AND amount=? AND status='pending' "
@@ -465,8 +472,7 @@ async def get_order(bot: Bot, uid: int, code: str, amount: int):
     if order:
         return order
     try:
-        me = await bot.me()
-        back = f"https://t.me/{me.username}"
+        back = return_url or f"https://t.me/{(await bot.me()).username}"
         data = await platega("POST", "/v2/transaction/process", {
             "paymentDetails": {"amount": amount, "currency": "RUB"},
             "description": f"VPN, {TARIFFS[code][0]}",
@@ -591,6 +597,7 @@ async def main():
         log.info("Ссылка со скидкой: https://t.me/%s?start=%s", (await bot.me()).username, PROMO)
     except Exception as e:
         log.warning("не удалось получить имя бота: %s", e)
+    await site_web.start(sys.modules[__name__], bot)
     tasks = [asyncio.create_task(payment_loop(bot)), asyncio.create_task(admin.backup_loop(bot))]
     log.info("✅ Бот запущен")
     try:
