@@ -1,0 +1,570 @@
+.auth {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  color: #eeeaff;
+  font: 16px/1.5 Onest, sans-serif;
+  background: radial-gradient(circle at 70% 20%, #241b66, #090720 75%);
+  overflow: hidden;
+}
+
+/* ==========================================
+   СЛОИ ФОНОВОГО СВЕЧЕНИЯ
+   ========================================== */
+
+.auth-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(110px);
+  z-index: 0;
+  transition: background 0.8s ease, opacity 0.8s ease;
+}
+
+/* Основное фиолетово-синее сияние слева сверху */
+.glow-primary {
+  width: 560px;
+  height: 560px;
+  top: -12%;
+  left: 12%;
+  background: radial-gradient(circle, #7f6bff66 0%, #3c319c22 60%, transparent 100%);
+  animation: glowDriftPrimary 9s ease-in-out infinite alternate;
+}
+
+/* Тёплое янтарное сияние справа снизу */
+.glow-accent {
+  width: 480px;
+  height: 480px;
+  bottom: -10%;
+  right: 12%;
+  background: radial-gradient(circle, #ffb54744 0%, #7f6bff22 55%, transparent 100%);
+  animation: glowDriftAccent 11s ease-in-out infinite alternate;
+}
+
+/* Изумрудный перелив при успешном переходе или завершении регистрации */
+.auth-success-glow .glow-accent {
+  background: radial-gradient(circle, #4ade8055 0%, #7f6bff22 55%, transparent 100%);
+}
+
+/* ==========================================
+   КАРТОЧКА И ФОРМА
+   ========================================== */
+
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 780px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  padding: 34px;
+  border-radius: 28px;
+  background: #ffffff0f;
+  backdrop-filter: blur(14px);
+  border: 1px solid #ffffff22;
+  box-shadow: 0 20px 70px #06041a88, 0 0 80px #7f6bff2a;
+  animation: authIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  overflow: hidden; /* Чтобы снег не выходил за скруглённые углы */
+}
+
+.auth-form {
+  position: relative;
+  z-index: 2; /* Форма выше снега, чтобы поля и кнопки были кликабельны */
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.steps-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.steps-indicator span {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: #ffffff18;
+  color: #eeeaff88;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.steps-indicator span.active {
+  background: #ffb547;
+  color: #0d0b2e;
+  transform: scale(1.1);
+  box-shadow: 0 0 15px #ffb54766;
+}
+
+.steps-indicator .line {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: #ffffff18;
+  transition: background 0.4s ease;
+}
+
+.steps-indicator .line.active {
+  background: #ffb547;
+}
+
+.step-content {
+  display: grid;
+  gap: 16px;
+  animation: stepSlide 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth h1 {
+  margin: 0;
+  font: 800 26px Unbounded, sans-serif;
+}
+
+.auth label {
+  display: grid;
+  gap: 6px;
+}
+
+.auth input:not([type='checkbox']) {
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid #ffffff33;
+  background: #0d0b2e;
+  color: inherit;
+  font: inherit;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.auth input:focus {
+  outline: none;
+  border-color: #ffb547;
+  box-shadow: 0 0 0 3px #ffb54733;
+}
+
+.pass-meter {
+  height: 5px;
+  border-radius: 4px;
+  background: #ffffff18;
+  overflow: hidden;
+  margin-top: -6px;
+}
+
+.pass-meter-fill {
+  height: 100%;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.auth .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.btn-group {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+}
+
+.auth button {
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 40px;
+  background: #ffb547;
+  color: #0d0b2e;
+  font: 600 14px Unbounded, sans-serif;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+}
+
+.auth button.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px #ffb54755;
+}
+
+.auth button:active {
+  transform: scale(0.96);
+}
+
+.auth button.btn-secondary {
+  background: #ffffff1a;
+  color: #eeeaff;
+}
+
+.auth button.btn-secondary:hover {
+  background: #ffffff28;
+}
+
+.auth a {
+  color: #ffb547;
+  text-align: center;
+  margin-top: 4px;
+  text-decoration: none;
+}
+
+.auth a:hover {
+  text-decoration: underline;
+}
+
+.success-text {
+  margin: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: #4ade801a;
+  border: 1px solid #4ade8055;
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==========================================
+   ПРАВАЯ ПАНЕЛЬ И АНИМАЦИИ РОБОТА
+   ========================================== */
+
+.helper-side {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 18px 14px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 65%, #231b6688, #0b0926cc);
+  border: 1px solid #7f6bff33;
+}
+
+.speech-bubble {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: #231d63;
+  border: 1px solid #7f6bff88;
+  padding: 13px 15px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 10px 25px #00000055;
+  animation: bubblePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 13px;
+  height: 13px;
+  background: #231d63;
+  border-right: 1px solid #7f6bff88;
+  border-bottom: 1px solid #7f6bff88;
+}
+
+/* Базовое парение тела и пульсация тени */
+.bot-body-group {
+  animation: hoverFloat 3.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.bot-shadow {
+  animation: shadowScale 3.2s ease-in-out infinite;
+  transform-origin: 110px 228px;
+}
+
+/* АНИМАЦИЯ РЕАКТИВНОГО ВЗЛЁТА ПРИ ПЕРЕХОДЕ НА НОВЫЙ ЭТАП */
+.is-launching .bot-body-group {
+  animation: rocketLaunch 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+.is-launching .bot-shadow {
+  animation: shadowLaunch 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+.is-launching .arm-left {
+  transform: rotate(35deg) translateY(-8px) !important;
+}
+
+.is-launching .arm-right {
+  transform: rotate(-35deg) translateY(-8px) !important;
+}
+
+/* Анимация рисования галочки на визоре */
+.checkmark-emote {
+  transform-origin: 110px 95px;
+  animation: checkPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.checkmark-path {
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: drawCheck 0.45s ease-out 0.1s forwards;
+}
+
+/* Огонь из турбины */
+.thruster-flame {
+  animation: flameFlicker 0.22s ease-in-out infinite alternate;
+  transform-origin: 110px 185px;
+}
+
+.core-pulse {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.antenna-beacon {
+  animation: beaconFlash 1.8s ease-in-out infinite;
+}
+
+.bot-antenna {
+  transform-origin: 110px 55px;
+  animation: antennaSway 4s ease-in-out infinite;
+}
+
+.bot-eyes {
+  transform-origin: 110px 92px;
+  animation: eyeBlink 4.5s infinite;
+}
+
+.bot-head {
+  transform-origin: 110px 138px;
+  transition: transform 0.15s ease-out;
+}
+
+.arm-left,
+.arm-right {
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.arm-left {
+  transform-origin: 74px 152px;
+}
+
+.arm-right {
+  transform-origin: 146px 152px;
+}
+
+/* --- СОСТОЯНИЯ (ЭМОЦИИ) РОБОТА --- */
+
+.mood-typing .arm-left {
+  transform: rotate(-12deg) translateY(-4px);
+}
+
+/* Шаг с паролем: закрывает глаза руками */
+.mood-shy .arm-left,
+.mood-ready .arm-left {
+  transform: translate(42px, -42px) rotate(58deg);
+}
+
+.mood-shy .arm-right,
+.mood-ready .arm-right {
+  transform: translate(-42px, -42px) rotate(-58deg);
+}
+
+/* Подглядывание (peek) */
+.mood-peek .arm-left {
+  transform: translate(18px, -12px) rotate(22deg);
+}
+
+.mood-peek .arm-right {
+  transform: translate(-42px, -42px) rotate(-58deg);
+}
+
+/* Финал (celebrate) */
+.mood-celebrate .bot-body-group {
+  animation: victoryJump 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+}
+
+.mood-celebrate .arm-left {
+  transform: rotate(42deg) translateY(-10px);
+}
+
+.mood-celebrate .arm-right {
+  transform: rotate(-42deg) translateY(-10px);
+}
+
+/* ==========================================
+   СНЕЖНЫЙ СЛОЙ
+   ========================================== */
+
+.snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* клики и наведение проходят сквозь */
+  z-index: 1;           /* под формой (у формы z-index: 2), но над фоном карточки */
+  border-radius: 28px;
+  display: block;
+}
+
+/* ==========================================
+   KEYFRAMES
+   ========================================== */
+
+@keyframes glowDriftPrimary {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(45px, 35px) scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes glowDriftAccent {
+  0% {
+    transform: translate(0, 0) scale(1.05);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-40px, -30px) scale(0.92);
+    opacity: 0.95;
+  }
+}
+
+@keyframes rocketLaunch {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+  18% {
+    transform: translateY(7px) scale(1.03, 0.95);
+  }
+  50% {
+    transform: translateY(-28px) scale(0.97, 1.04);
+  }
+  80% {
+    transform: translateY(-12px) scale(1);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes shadowLaunch {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  18% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(0.45);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes checkPop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hoverFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes shadowScale {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(0.82); opacity: 0.35; }
+}
+
+@keyframes flameFlicker {
+  from { transform: scaleY(0.88) scaleX(0.95); opacity: 0.75; }
+  to { transform: scaleY(1.18) scaleX(1.06); opacity: 1; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; filter: drop-shadow(0 0 6px #ffb547); }
+}
+
+@keyframes beaconFlash {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; filter: drop-shadow(0 0 8px #ffb547); }
+}
+
+@keyframes antennaSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes eyeBlink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.08); }
+}
+
+@keyframes victoryJump {
+  from { transform: translateY(0px) rotate(-2deg); }
+  to { transform: translateY(-16px) rotate(2deg); }
+}
+
+@keyframes bubblePop {
+  from { opacity: 0; transform: translateY(6px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes stepSlide {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes authIn {
+  from { opacity: 0; transform: translateY(30px); }
+}
+
+@media (max-width: 700px) {
+  .auth-card {
+    grid-template-columns: 1fr;
+  }
+  .helper-side {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-glow,
+  .auth-card,
+  .bot-body-group,
+  .bot-shadow,
+  .thruster-flame,
+  .bot-antenna,
+  .bot-eyes,
+  .step-content,
+  .speech-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+}
