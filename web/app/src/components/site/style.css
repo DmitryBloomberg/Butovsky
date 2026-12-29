@@ -9,7 +9,6 @@ body { margin: 0; background: #0d0b2e; }
   overflow: hidden;
   color: #eeeaff;
   font: 17px/1.6 Onest, sans-serif;
-  background: radial-gradient(circle at 75% 20%, #2d237a, #0d0b2e 60%);
 }
 .vpn.on { --accent: #5cf2c0; }
 .vpn h1, .vpn h2, .vpn header b, .vpn button { font-family: Unbounded, sans-serif; }
