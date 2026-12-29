@@ -1,15 +1,22 @@
 /* PricingPanel.css */
 
 :root {
+  color-scheme: dark;
   --bg-deep:   #090720;
   --bg-indigo: #241b66;
-  --ink:       #eeeaff;
+  --ink:       #ffffff;
   --ink-dim:   #eeeaff88;
   --violet:    #7f6bff;
   --amber:     #ffb547;
   --emerald:   #4ade80;
   --card-bg:   #ffffff0f;
   --card-line: #ffffff22;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html,
@@ -20,20 +27,40 @@ body,
   min-height: 100vh !important;
   margin: 0 !important;
   padding: 0 !important;
+  color: #ffffff !important;
+}
+
+body {
   display: flex !important;
   flex-direction: column !important;
-  justify-content: center !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  padding: 20px 20px 0 !important;
+  font: 16px/1.5 Onest, sans-serif;
+  background: radial-gradient(circle at 70% 20%, var(--bg-indigo), var(--bg-deep) 75%) !important;
+  background-color: var(--bg-deep) !important;
+  overflow-x: hidden;
+}
+
+#root {
+  display: flex !important;
+  flex-direction: column !important;
   align-items: center !important;
 }
 
+/* ==========================================
+   ОСНОВНОЙ КОНТЕЙНЕР И СВЕЧЕНИЕ
+   ========================================== */
+
 .pricing {
   position: relative;
-  width: min(1120px, 100% - 40px);
+  width: 100%;
+  max-width: 1120px;
   margin-inline: auto;
-  padding: 24px 0 30px;
+  padding: 10px 0 24px;
+  color: #ffffff !important;
   isolation: isolate;
 }
-
 
 .glow {
   position: absolute;
@@ -45,22 +72,49 @@ body,
 }
 
 .glow-primary {
-  width: 620px; height: 620px;
-  top: -20%; left: 5%;
+  width: 620px;
+  height: 620px;
+  top: -20%;
+  left: 5%;
   background: radial-gradient(circle, #7f6bff66 0%, #3c319c22 60%, transparent 100%);
   animation: glowDriftPrimary 9s ease-in-out infinite alternate;
 }
 
 .glow-accent {
-  width: 520px; height: 520px;
-  bottom: -22%; right: 2%;
+  width: 520px;
+  height: 520px;
+  bottom: 0;
+  right: 2%;
   background: radial-gradient(circle, #ffb54744 0%, #7f6bff22 55%, transparent 100%);
   animation: glowDriftAccent 11s ease-in-out infinite alternate;
 }
 
 /* ==========================================
-   ЗАГОЛОВОК
+   ЛОГОТИП И ЗАГОЛОВОК
    ========================================== */
+
+.logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.logo h1,
+.logo-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 800 clamp(22px, 3vw, 28px)/1 Unbounded, sans-serif;
+  letter-spacing: -0.02em;
+  color: #ffffff !important;
+}
+
+.logo-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
 
 .pricing-head {
   text-align: center;
@@ -79,13 +133,14 @@ body,
   font-size: 12.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c9c1ff;
+  color: #c9c1ff !important;
   margin-bottom: 16px;
 }
 
 .pricing-eyebrow::before {
   content: '';
-  width: 7px; height: 7px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--amber);
   box-shadow: 0 0 10px var(--amber);
@@ -96,6 +151,7 @@ body,
   margin: 0 0 10px;
   font: 800 clamp(26px, 4.4vw, 42px)/1.15 Unbounded, sans-serif;
   letter-spacing: -0.01em;
+  color: #ffffff !important;
 }
 
 .pricing h1 em {
@@ -103,13 +159,13 @@ body,
   background: linear-gradient(100deg, var(--amber), #ff8f6b 55%, var(--violet));
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+  color: transparent !important;
 }
 
 .pricing-sub {
   margin: 0 auto;
   max-width: 540px;
-  color: var(--ink-dim);
+  color: var(--ink-dim) !important;
   font-size: 15.5px;
 }
 
@@ -141,6 +197,7 @@ body,
               box-shadow 0.35s ease,
               background 0.35s ease;
   animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  color: #ffffff !important;
 }
 
 .plan:nth-child(1) { animation-delay: 0.06s; }
@@ -148,7 +205,6 @@ body,
 .plan:nth-child(3) { animation-delay: 0.18s; }
 .plan:nth-child(4) { animation-delay: 0.24s; }
 
-/* Верхняя подсветка-полоска при наведении */
 .plan::before {
   content: '';
   position: absolute;
@@ -167,7 +223,6 @@ body,
 }
 
 .plan:hover::before { opacity: 1; }
-
 .plan:active { transform: translateY(-4px) scale(0.985); }
 
 .plan:focus-visible {
@@ -175,7 +230,7 @@ body,
   outline-offset: 3px;
 }
 
-/* --- Выделенный тариф (хит) --- */
+/* Выделенный тариф (хит) */
 .plan.is-popular {
   border-color: #ffb54777;
   background: linear-gradient(165deg, #ffb5471f, #7f6bff14 60%, #ffffff0a);
@@ -189,7 +244,7 @@ body,
   box-shadow: 0 30px 80px #06041a99, 0 0 90px #ffb5474a;
 }
 
-/* --- Выбранный пользователем тариф --- */
+/* Выбранный пользователем тариф */
 .plan.is-selected {
   border-color: #ffb547cc;
   box-shadow: 0 26px 70px #06041a99, 0 0 90px #ffb54755;
@@ -199,10 +254,10 @@ body,
 
 .plan.is-selected .plan-btn {
   background: var(--amber);
-  color: #0d0b2e;
+  color: #0d0b2e !important;
 }
 
-/* --- Бейдж "Хит" --- */
+/* Бейдж "Хит" */
 .badge {
   position: absolute;
   top: 14px;
@@ -210,7 +265,7 @@ body,
   padding: 4px 11px;
   border-radius: 40px;
   background: var(--amber);
-  color: #0d0b2e;
+  color: #0d0b2e !important;
   font: 700 11px/1.4 Unbounded, sans-serif;
   letter-spacing: 0.02em;
   box-shadow: 0 0 16px #ffb54766;
@@ -218,18 +273,19 @@ body,
   z-index: 2;
 }
 
-/* --- Название тарифа --- */
+/* Название тарифа */
 .plan-term {
   display: flex;
   align-items: center;
   gap: 9px;
   font: 600 14px Unbounded, sans-serif;
-  color: #d9d3ff;
+  color: #d9d3ff !important;
   letter-spacing: 0.01em;
 }
 
 .plan-term .dot {
-  width: 8px; height: 8px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--violet);
   box-shadow: 0 0 10px var(--violet);
@@ -244,34 +300,39 @@ body,
   box-shadow: 0 0 12px var(--amber);
 }
 
-/* --- Цена --- */
+/* Цена */
 .plan-price {
   display: flex;
   align-items: baseline;
   gap: 6px;
   font: 800 clamp(28px, 3.2vw, 34px)/1 Unbounded, sans-serif;
   letter-spacing: -0.02em;
+  color: #ffffff !important;
+}
+
+.plan-price span {
+  color: #ffffff !important;
 }
 
 .plan-price .cur {
   font-size: 0.52em;
   font-weight: 700;
-  color: var(--amber);
+  color: var(--amber) !important;
 }
 
-/* --- Цена за месяц --- */
+/* Цена за месяц */
 .plan-per {
   margin-top: -6px;
   font-size: 13px;
-  color: var(--ink-dim);
+  color: var(--ink-dim) !important;
 }
 
 .plan-per b {
-  color: #b9f5cf;
+  color: #b9f5cf !important;
   font-weight: 600;
 }
 
-/* --- Скидка --- */
+/* Скидка */
 .plan-discount {
   display: inline-flex;
   align-items: center;
@@ -281,19 +342,18 @@ body,
   border-radius: 10px;
   background: #4ade8018;
   border: 1px solid #4ade8044;
-  color: #86efac;
+  color: #86efac !important;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
-/* --- Разделитель --- */
 .plan-divider {
   height: 1px;
   background: linear-gradient(90deg, transparent, #ffffff22, transparent);
 }
 
-/* --- Список возможностей --- */
+/* Список возможностей */
 .plan-feats {
   list-style: none;
   margin: 0;
@@ -301,7 +361,7 @@ body,
   display: grid;
   gap: 9px;
   font-size: 13.5px;
-  color: #cfc9f2;
+  color: #cfc9f2 !important;
 }
 
 .plan-feats li {
@@ -309,16 +369,18 @@ body,
   align-items: flex-start;
   gap: 9px;
   line-height: 1.4;
+  color: #cfc9f2 !important;
 }
 
 .plan-feats svg {
   flex: 0 0 auto;
-  width: 15px; height: 15px;
+  width: 15px;
+  height: 15px;
   margin-top: 2px;
   color: var(--emerald);
 }
 
-/* --- Кнопка --- */
+/* Кнопка карточки */
 .plan-btn {
   margin-top: auto;
   width: 100%;
@@ -326,7 +388,7 @@ body,
   border: 0;
   border-radius: 40px;
   background: #ffffff1a;
-  color: var(--ink);
+  color: #ffffff !important;
   font: 600 14px Unbounded, sans-serif;
   cursor: pointer;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -351,7 +413,7 @@ body,
 .plan:hover .plan-btn,
 .plan.is-selected .plan-btn {
   background: var(--amber);
-  color: #0d0b2e;
+  color: #0d0b2e !important;
 }
 
 .plan.is-popular .plan-btn:hover,
@@ -382,7 +444,7 @@ body,
   background: #ffffff0f;
   border: 1px solid #ffffff1f;
   font-size: 13px;
-  color: #cfc9f2;
+  color: #cfc9f2 !important;
   transition: border-color 0.25s ease, background 0.25s ease;
 }
 
@@ -392,64 +454,10 @@ body,
 }
 
 .foot-chip svg {
-  width: 15px; height: 15px;
+  width: 15px;
+  height: 15px;
   color: var(--amber);
   flex: 0 0 auto;
-}
-
-/* ==========================================
-   KEYFRAMES
-   ========================================== */
-
-@keyframes glowDriftPrimary {
-  0%   { transform: translate(0, 0) scale(1);          opacity: 0.75; }
-  100% { transform: translate(45px, 35px) scale(1.15); opacity: 1; }
-}
-
-@keyframes glowDriftAccent {
-  0%   { transform: translate(0, 0) scale(1.05);        opacity: 0.65; }
-  100% { transform: translate(-40px, -30px) scale(0.92); opacity: 0.95; }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(26px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes badgeFloat {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-4px); }
-}
-
-@keyframes beaconFlash {
-  0%, 100% { opacity: 0.6; }
-  50%      { opacity: 1; filter: drop-shadow(0 0 8px var(--amber)); }
-}
-
-/* ==========================================
-   АДАПТИВ
-   ========================================== */
-
-@media (max-width: 1000px) {
-  .plans { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 620px) {
-  .plans { grid-template-columns: 1fr; }
-  .plan { padding: 22px 18px 20px; }
-  .pricing-foot { gap: 8px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .glow,
-  .plan,
-  .pricing-head,
-  .pricing-foot,
-  .badge,
-  .pricing-eyebrow::before {
-    animation: none !important;
-    transition: none !important;
-  }
 }
 
 /* ==========================================
@@ -464,6 +472,7 @@ body,
   backdrop-filter: blur(16px);
   border: 1px solid var(--card-line);
   box-shadow: 0 22px 65px #06041a99, 0 0 60px #7f6bff1a;
+  color: #ffffff !important;
   animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
 }
 
@@ -473,12 +482,13 @@ body,
 
 .checkout-head h2 {
   margin: 0 0 6px;
+  color: #ffffff !important;
   font: 700 clamp(20px, 2.6vw, 26px)/1.2 Unbounded, sans-serif;
 }
 
 .checkout-head p {
   margin: 0;
-  color: var(--ink-dim);
+  color: #cfc9f2 !important;
   font-size: 14.5px;
 }
 
@@ -503,7 +513,8 @@ body,
 
 .field-label {
   font: 600 13.5px Unbounded, sans-serif;
-  color: #d9d3ff;
+  color: #d9d3ff !important;
+  letter-spacing: 0.01em;
 }
 
 /* Пилюли выбора тарифа в форме */
@@ -521,8 +532,9 @@ body,
   padding: 12px 10px;
   border-radius: 16px;
   background: #ffffff0c;
-  border: 1px solid #ffffff1f;
-  color: var(--ink);
+  border: 1px solid var(--card-line);
+  color: #ffffff !important;
+  font-family: inherit;
   cursor: pointer;
   transition: all 0.25s ease;
 }
@@ -540,16 +552,16 @@ body,
 
 .pill-name {
   font: 600 12.5px Unbounded, sans-serif;
+  color: #ffffff !important;
 }
 
 .pill-price {
-  font-size: 13px;
-  color: var(--ink-dim);
+  font: 700 13.5px Unbounded, sans-serif;
+  color: #d9d3ff !important;
 }
 
 .term-pill.is-active .pill-price {
-  color: var(--amber);
-  font-weight: 600;
+  color: var(--amber) !important;
 }
 
 /* Текстовые поля */
@@ -559,7 +571,7 @@ body,
   border-radius: 14px;
   background: #09072088;
   border: 1px solid #ffffff26;
-  color: var(--ink);
+  color: #ffffff !important;
   font: 15px Onest, sans-serif;
   outline: none;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -586,12 +598,13 @@ body,
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  padding: 13px 14px;
+  padding: 14px;
   border-radius: 16px;
   background: #ffffff0c;
-  border: 1px solid #ffffff1f;
-  color: var(--ink);
+  border: 1px solid var(--card-line);
+  color: #ffffff !important;
   text-align: left;
+  font-family: inherit;
   cursor: pointer;
   transition: all 0.25s ease;
 }
@@ -604,294 +617,20 @@ body,
 .pay-card.is-active {
   background: linear-gradient(145deg, #7f6bff29, #ffb5471a);
   border-color: var(--amber);
-}
-
-.pay-title {
-  font: 600 13px Unbounded, sans-serif;
-}
-
-.pay-desc {
-  font-size: 12px;
-  color: var(--ink-dim);
-}
-
-/* Правая колонка: итог */
-.checkout-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px;
-  border-radius: 20px;
-  background: #09072066;
-  border: 1px solid #ffffff1a;
-}
-
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-  color: #cfc9f2;
-}
-
-.summary-row.is-discount {
-  color: #86efac;
-}
-
-.promo-input {
-  padding: 11px 14px;
-  font-size: 13.5px;
-}
-
-.summary-total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-top: 4px;
-  font: 600 15px Unbounded, sans-serif;
-}
-
-.total-amount {
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--amber);
-}
-
-.agree-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 12.5px;
-  color: var(--ink-dim);
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-.agree-label input[type="checkbox"] {
-  margin-top: 2px;
-  accent-color: var(--amber);
-  cursor: pointer;
-}
-
-.checkout-error {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #ff5b5b22;
-  border: 1px solid #ff5b5b66;
-  color: #ffb4b4;
-  font-size: 13px;
-}
-
-.checkout-submit {
-  background: var(--amber);
-  color: #0d0b2e;
-  padding: 15px 20px;
-}
-
-.checkout-submit:hover:not(:disabled) {
-  background: #ffc266;
-  box-shadow: 0 10px 26px #ffb54755;
-}
-
-.checkout-submit:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-/* Экран успешного оформления */
-.checkout-success {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 20px 10px;
-  gap: 12px;
-}
-
-.success-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #4ade8022;
-  border: 1px solid #4ade8066;
-  color: var(--emerald);
-}
-
-.success-icon svg {
-  width: 26px;
-  height: 26px;
-}
-
-.checkout-success h3 {
-  margin: 4px 0 0;
-  font: 700 20px Unbounded, sans-serif;
-}
-
-.checkout-success p {
-  margin: 0;
-  max-width: 440px;
-  color: #cfc9f2;
-  font-size: 14.5px;
-}
-
-.checkout-reset {
-  width: auto;
-  margin-top: 8px;
-  padding: 12px 24px;
-}
-
-.logo h1 {
-  font-size: 20px;
-}
-
-.logo-text {
-  font: 800 clamp(22px, 3vw, 28px)/1 Unbounded, sans-serif;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.logo-img {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-}
-
-.checkout-grid {
-  display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: 28px;
-  align-items: start;
-}
-
-.checkout-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.field-label {
-  font: 600 13.5px Unbounded, sans-serif;
-  color: #d9d3ff;
-  letter-spacing: 0.01em;
-}
-
-/* --- Пилюли выбора срока в форме --- */
-.term-pills {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-
-.term-pill {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 12px 10px;
-  border-radius: 16px;
-  background: #ffffff0a;
-  border: 1px solid var(--card-line);
-  color: var(--ink);
-  font-family: inherit;
-  cursor: pointer;
-  transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
-}
-
-.term-pill:hover {
-  background: #ffffff14;
-  border-color: #ffffff44;
-}
-
-.term-pill.is-active {
-  background: #ffb5471c;
-  border-color: var(--amber);
-  box-shadow: 0 0 24px #ffb5472b;
-}
-
-.pill-name {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pill-price {
-  font: 700 13.5px Unbounded, sans-serif;
-  color: var(--amber);
-}
-
-/* --- Поля ввода --- */
-.field-input {
-  width: 100%;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: #09072088;
-  border: 1px solid var(--card-line);
-  color: var(--ink);
-  font: 15px Onest, sans-serif;
-  outline: none;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.field-input::placeholder {
-  color: var(--ink-dim);
-}
-
-.field-input:focus {
-  border-color: var(--amber);
-  box-shadow: 0 0 0 3px #ffb54726;
-}
-
-/* --- Способы оплаты --- */
-.pay-methods {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.pay-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 14px;
-  border-radius: 16px;
-  background: #ffffff0a;
-  border: 1px solid var(--card-line);
-  color: var(--ink);
-  text-align: left;
-  font-family: inherit;
-  cursor: pointer;
-  transition: border-color 0.25s ease, background 0.25s ease;
-}
-
-.pay-card:hover {
-  background: #ffffff14;
-  border-color: #ffffff44;
-}
-
-.pay-card.is-active {
-  background: #7f6bff24;
-  border-color: var(--violet);
   box-shadow: 0 0 24px #7f6bff33;
 }
 
 .pay-title {
   font: 600 13.5px Unbounded, sans-serif;
+  color: #ffffff !important;
 }
 
 .pay-desc {
   font-size: 12.5px;
-  color: var(--ink-dim);
+  color: var(--ink-dim) !important;
 }
 
-/* --- Правая колонка: итоговый чек --- */
+/* Правая колонка: итоговый чек */
 .checkout-summary {
   display: flex;
   flex-direction: column;
@@ -900,6 +639,7 @@ body,
   border-radius: 20px;
   background: #09072077;
   border: 1px solid #ffffff1c;
+  color: #ffffff !important;
 }
 
 .summary-row {
@@ -907,11 +647,11 @@ body,
   justify-content: space-between;
   align-items: center;
   font-size: 14px;
-  color: #cfc9f2;
+  color: #cfc9f2 !important;
 }
 
 .summary-row.is-discount span:last-child {
-  color: #86efac;
+  color: #86efac !important;
   font-weight: 600;
 }
 
@@ -928,13 +668,14 @@ body,
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 15px;
-  font-weight: 600;
+  margin-top: 4px;
+  font: 600 15px Unbounded, sans-serif;
+  color: #ffffff !important;
 }
 
 .total-amount {
   font: 800 26px/1 Unbounded, sans-serif;
-  color: var(--amber);
+  color: var(--amber) !important;
 }
 
 .agree-label {
@@ -943,7 +684,7 @@ body,
   gap: 10px;
   font-size: 12.5px;
   line-height: 1.4;
-  color: var(--ink-dim);
+  color: var(--ink-dim) !important;
   cursor: pointer;
 }
 
@@ -956,20 +697,21 @@ body,
 .checkout-error {
   padding: 10px 12px;
   border-radius: 12px;
-  background: #ff5c5c1f;
-  border: 1px solid #ff5c5c55;
-  color: #ffa8a8;
+  background: #ff5b5b22;
+  border: 1px solid #ff5b5b66;
+  color: #ffb4b4 !important;
   font-size: 13px;
 }
 
 .checkout-submit {
   background: var(--amber);
-  color: #0d0b2e;
+  color: #0d0b2e !important;
+  padding: 15px 20px;
 }
 
 .checkout-submit:hover:not(:disabled) {
-  background: #ffc163;
-  box-shadow: 0 10px 28px #ffb54755;
+  background: #ffc266;
+  box-shadow: 0 10px 26px #ffb54755;
 }
 
 .checkout-submit:disabled {
@@ -977,14 +719,14 @@ body,
   cursor: wait;
 }
 
-/* --- Состояние успешного заказа --- */
+/* Экран успешного оформления */
 .checkout-success {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 14px;
   padding: 20px 10px;
+  gap: 14px;
 }
 
 .success-icon {
@@ -1005,13 +747,14 @@ body,
 
 .checkout-success h3 {
   margin: 0;
+  color: #ffffff !important;
   font: 700 22px Unbounded, sans-serif;
 }
 
 .checkout-success p {
   margin: 0;
   max-width: 460px;
-  color: #cfc9f2;
+  color: #cfc9f2 !important;
   font-size: 15px;
 }
 
@@ -1021,62 +764,43 @@ body,
   padding: 12px 24px;
 }
 
-/* --- Логотип в шапке --- */
-.logo {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 18px;
+/* ==========================================
+   KEYFRAMES
+   ========================================== */
+
+@keyframes glowDriftPrimary {
+  0%   { transform: translate(0, 0) scale(1);            opacity: 0.75; }
+  100% { transform: translate(45px, 35px) scale(1.15);   opacity: 1; }
 }
 
-.logo h1 {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  font-size: clamp(20px, 2.5vw, 26px);
+@keyframes glowDriftAccent {
+  0%   { transform: translate(0, 0) scale(1.05);         opacity: 0.65; }
+  100% { transform: translate(-40px, -30px) scale(0.92); opacity: 0.95; }
 }
 
-.logo-img {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-/* 1. Убираем вертикальное центрирование и лишний нижний отступ у body */
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start; /* Прижимаем контент к верху */
-  padding: 20px 20px 0;    /* Убираем нижний padding */
-  color: var(--ink);
-  font: 16px/1.5 Onest, sans-serif;
-  background: radial-gradient(circle at 70% 20%, var(--bg-indigo), var(--bg-deep) 75%);
-  overflow-x: hidden;
+@keyframes badgeFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
 }
 
-/* 2. Уменьшаем нижний отступ основного контейнера и обрезаем выходящее свечение */
-.pricing {
-  position: relative;
-  width: 100%;
-  max-width: 1120px;
-  padding: 10px 0 16px; /* Было 10px 0 30px */
-  isolation: isolate;
+@keyframes beaconFlash {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; filter: drop-shadow(0 0 8px var(--amber)); }
 }
 
-/* 3. Поднимаем нижнее свечение, чтобы оно не вылезало за край экрана */
-.glow-accent {
-  width: 520px; 
-  height: 520px;
-  bottom: 0; /* Было -22% */
-  right: 2%;
-  background: radial-gradient(circle, #ffb54744 0%, #7f6bff22 55%, transparent 100%);
-  animation: glowDriftAccent 11s ease-in-out infinite alternate;
+/* ==========================================
+   АДАПТИВ
+   ========================================== */
+
+@media (max-width: 1000px) {
+  .plans { grid-template-columns: repeat(2, 1fr); }
 }
 
-
-/* --- Адаптив для формы оформления --- */
 @media (max-width: 900px) {
   .checkout-grid {
     grid-template-columns: 1fr;
@@ -1084,6 +808,10 @@ body {
 }
 
 @media (max-width: 620px) {
+  .plans { grid-template-columns: 1fr; }
+  .plan { padding: 22px 18px 20px; }
+  .pricing-foot { gap: 8px; }
+
   .checkout {
     padding: 22px 18px;
   }
@@ -1095,23 +823,17 @@ body {
   }
 }
 
-
-
-/* Адаптив для формы */
-@media (max-width: 900px) {
-  .checkout-grid {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .plan,
+  .pricing-head,
+  .pricing-foot,
+  .checkout,
+  .badge,
+  .pricing-eyebrow::before {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
-@media (max-width: 620px) {
-  .checkout {
-    padding: 22px 18px;
-  }
-  .term-pills {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .pay-methods {
-    grid-template-columns: 1fr;
-  }
-}
+
