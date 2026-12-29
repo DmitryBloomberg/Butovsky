@@ -1,38 +1,392 @@
-@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap');
 
-/* все классы с префиксом cab-, чтобы не пересекаться со стилями других страниц */
-.cab { box-sizing: border-box; width: 100%; min-height: 100vh; background: radial-gradient(circle at 15% 0, #2b1f78 0, #0d0b2e 55%); color: #eeeaff; font: 15px/1.55 Onest, system-ui, sans-serif; text-align: left; }
-.cab * { box-sizing: border-box; }
-.cab-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; max-width: 1100px; margin: auto; padding: 24px; }
-.cab-side { position: sticky; top: 24px; align-self: start; padding: 18px; border-radius: 22px; background: #ffffff0f; border: 1px solid #ffffff22; }
-.cab-brand { font: 800 20px Unbounded, system-ui, sans-serif; }
-.cab-who { margin: 4px 0 14px; min-height: 20px; color: #b9b4dd; font-size: 13px; word-break: break-all; }
-.cab-nav button { display: block; width: 100%; margin: 3px 0; padding: 11px 14px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s, transform .2s; }
-.cab-nav button:hover { background: #ffffff14; transform: translateX(3px); }
-.cab-nav button.is-active { background: #ffb547; color: #0d0b2e; font-weight: 600; }
-.cab-main h1 { margin: 6px 0 18px; font: 800 26px Unbounded, system-ui, sans-serif; }
-.cab-main h2 { margin: 0 0 12px; font-size: 17px; }
-.cab-card { margin-bottom: 16px; padding: 20px; border-radius: 20px; background: #ffffff0f; border: 1px solid #ffffff22; }
-.cab-note { border-left: 3px solid #ffb547; }
-.cab-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 16px; }
-.cab-tile { padding: 16px; border-radius: 18px; background: #ffffff0f; border: 1px solid #ffffff22; }
-.cab-tile b { display: block; font-size: 22px; }
-.cab-tile span { color: #b9b4dd; font-size: 13px; }
-.cab-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.cab .cab-btn { display: inline-block; padding: 10px 16px; border: 0; border-radius: 12px; background: #ffb547; color: #0d0b2e; font: 600 15px Onest, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
-.cab .cab-btn.ghost { background: #ffffff14; color: #eeeaff; }
-.cab-btn:disabled { opacity: .6; cursor: wait; }
-.cab input { max-width: 100%; padding: 10px 14px; border: 1px solid #ffffff33; border-radius: 12px; background: #0006; color: inherit; font: inherit; }
-.cab-key { display: block; margin-bottom: 14px; padding: 14px; border-radius: 12px; background: #0007; word-break: break-all; }
+:root {
+  --bg: #0b0924;
+  --surface: #15123a;
+  --surface-2: #1d194b;
+  --line: #2d2969;
+  --line-bright: #4b45a0;
+  --text: #f1efff;
+  --muted: #a7a2d4;
+  --accent: #ffb547;
+  --accent-hover: #ffc76f;
+  --ink: #171033;
+  --danger: #ff8a8a;
+}
+
+.cab {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.6 'Onest', system-ui, sans-serif;
+  text-align: left;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Фон: кольца «туннеля», главный декоративный элемент */
+.cab::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -520px;
+  right: -420px;
+  width: 1200px;
+  height: 1200px;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, transparent 0 46px, rgba(140, 128, 255, 0.2) 46px 47px),
+    radial-gradient(circle, rgba(92, 68, 232, 0.55), transparent 60%);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%);
+  mask: radial-gradient(circle, #000 20%, transparent 68%);
+  pointer-events: none;
+}
+
+.cab *,
+.cab *::before,
+.cab *::after { box-sizing: border-box; }
+
+.cab-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 40px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 36px 24px 56px;
+}
+
+/* Боковая панель */
+.cab-side {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+
+.cab-brand {
+  padding: 0 14px;
+  font: 800 20px/1.3 'Unbounded', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.cab-who {
+  min-height: 20px;
+  margin: 4px 0 24px;
+  padding: 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.cab-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cab-nav button {
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 15px 'Onest', system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.cab-nav button:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cab-nav button.is-active {
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cab-nav button:last-child { margin-top: 20px; }
+
+.cab-nav button:last-child:hover {
+  background: rgba(255, 138, 138, 0.1);
+  color: var(--danger);
+}
+
+/* Основная область */
+.cab-main { min-width: 0; }
+
+.cab-main h1 {
+  margin: 0 0 28px;
+  font: 800 clamp(24px, 3.4vw, 36px)/1.2 'Unbounded', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.cab-main h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Карточки */
+.cab-card {
+  margin-bottom: 16px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.cab-note {
+  border-color: rgba(255, 181, 71, 0.45);
+  background: #2a1f3d;
+}
+
+/* Плитки: первая выделена как главная */
+.cab-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cab-tile {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.cab-tile b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.cab-tile span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cab-tile:first-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.cab-tile:first-child span { color: var(--ink); }
+
+/* Кнопки и поля */
+.cab-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cab .cab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--ink);
+  font: 600 15px 'Onest', system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.cab .cab-btn:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.cab .cab-btn:active:not(:disabled) { transform: scale(0.98); }
+
+.cab .cab-btn.ghost {
+  border-color: var(--line-bright);
+  background: transparent;
+  color: var(--text);
+}
+
+.cab .cab-btn.ghost:hover:not(:disabled) {
+  border-color: var(--muted);
+  background: var(--surface-2);
+}
+
+.cab .cab-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.cab input {
+  flex: 1 1 200px;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-bright);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px 'Onest', system-ui, sans-serif;
+}
+
+.cab input::placeholder { color: #8781b8; }
+
+.cab :is(button, a, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Ключ доступа */
+.cab-key {
+  display: block;
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  border: 1px dashed var(--line-bright);
+  border-radius: 12px;
+  background: var(--bg);
+  color: #ffd89b;
+  font: 400 13.5px/1.7 'JetBrains Mono', monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* Таблица платежей */
 .cab-scroll { overflow-x: auto; }
-.cab table { width: 100%; border-collapse: collapse; }
-.cab th, .cab td { padding: 9px 10px; border-bottom: 1px solid #ffffff22; text-align: left; }
-.cab a { color: #ffb547; }
-.cab li { margin: 8px 0; }
 
+.cab table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.cab th,
+.cab td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cab th {
+  padding-top: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cab :is(th, td):first-child { padding-left: 0; }
+.cab :is(th, td):last-child { padding-right: 0; }
+.cab tbody tr:hover { background: var(--surface-2); }
+.cab tbody tr:last-child td { border-bottom: 0; }
+
+.cab a:not(.cab-btn) {
+  color: var(--accent);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+/* Инструкция: шаги, соединённые линией */
+.cab ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.cab ol li {
+  position: relative;
+  counter-increment: step;
+  min-height: 32px;
+  padding: 4px 0 22px 48px;
+}
+
+.cab ol li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cab ol li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 36px;
+  bottom: 4px;
+  left: 15.5px;
+  width: 1px;
+  background: var(--line-bright);
+}
+
+.cab ol li:last-child { padding-bottom: 0; }
+
+.cab p[role="status"] {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 14px;
+}
+
+/* Мобильные */
 @media (max-width: 760px) {
-  .cab-shell { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 12px; }
+  .cab-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 18px 14px 40px;
+  }
+
   .cab-side { position: static; }
-  .cab-nav { display: flex; flex-wrap: wrap; gap: 4px; }
-  .cab-nav button { width: auto; margin: 0; padding: 8px 11px; }
+  .cab-brand,
+  .cab-who { padding: 0; }
+  .cab-who { margin-bottom: 14px; }
+
+  /* Меню в одну строку с прокруткой */
+  .cab-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 3px;
+    scrollbar-width: none;
+  }
+
+  .cab-nav button {
+    flex: none;
+    width: auto;
+    padding: 9px 14px;
+  }
+
+  .cab-nav button.is-active { box-shadow: inset 0 -3px 0 var(--accent); }
+  .cab-nav button:last-child { margin: 0; }
+  .cab-main h1 { margin-bottom: 18px; }
+  .cab-card { padding: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cab * { transition: none !important; }
 }

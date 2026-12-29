@@ -1,10 +1,11 @@
 export const TABS = [
-  { id: 'overview', icon: '🏠', label: 'Обзор' },
-  { id: 'key', icon: '🔑', label: 'Мой ключ' },
-  { id: 'payments', icon: '🧾', label: 'Платежи' },
-  { id: 'guide', icon: '📲', label: 'Как подключить' },
-  { id: 'settings', icon: '⚙️', label: 'Настройки' },
+  { id: 'overview', icon: <i className="bx bx-home-alt"></i>, label: 'Обзор' },
+  { id: 'key', icon: <i className="bx bxs-key"></i>, label: 'Мой ключ' },
+  { id: 'payments', icon: <i className="bx bx-check-circle"></i>, label: 'Платежи' },
+  { id: 'guide', icon: <i className="bx bx-info-circle"></i>, label: 'Как подключить' },
+  { id: 'settings', icon: <i className="bx bx-cog"></i>, label: 'Настройки' },
 ];
+
 
 export default function Sidebar({ email, active, onSelect, onLogout }) {
   return (
