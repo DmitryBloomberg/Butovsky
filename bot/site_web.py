@@ -87,7 +87,7 @@ def make_app(core_module, bot_instance):
     webadmin.setup(core, me)
     app = web.Application(client_max_size=64 * 1024)
     app.add_routes([web.post("/api/auth", auth), web.post("/api/buy", buy),
-                    web.get("/cabinet", cabinet.page), web.post("/cabinet/{action}", cabinet.action),
+                    web.get("/api/cabinet", cabinet.data), web.post("/api/cabinet/{action}", cabinet.action),
                     web.get("/admin", webadmin.page), web.post("/admin/{action}", webadmin.action),
                     web.get("/{path:.*}", static)])
     return app

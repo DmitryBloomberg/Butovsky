@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@800&display=swap');
+
+/* все классы с префиксом cab-, чтобы не пересекаться со стилями других страниц */
+.cab { box-sizing: border-box; width: 100%; min-height: 100vh; background: radial-gradient(circle at 15% 0, #2b1f78 0, #0d0b2e 55%); color: #eeeaff; font: 15px/1.55 Onest, system-ui, sans-serif; text-align: left; }
+.cab * { box-sizing: border-box; }
+.cab-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; max-width: 1100px; margin: auto; padding: 24px; }
+.cab-side { position: sticky; top: 24px; align-self: start; padding: 18px; border-radius: 22px; background: #ffffff0f; border: 1px solid #ffffff22; }
+.cab-brand { font: 800 20px Unbounded, system-ui, sans-serif; }
+.cab-who { margin: 4px 0 14px; min-height: 20px; color: #b9b4dd; font-size: 13px; word-break: break-all; }
+.cab-nav button { display: block; width: 100%; margin: 3px 0; padding: 11px 14px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s, transform .2s; }
+.cab-nav button:hover { background: #ffffff14; transform: translateX(3px); }
+.cab-nav button.is-active { background: #ffb547; color: #0d0b2e; font-weight: 600; }
+.cab-main h1 { margin: 6px 0 18px; font: 800 26px Unbounded, system-ui, sans-serif; }
+.cab-main h2 { margin: 0 0 12px; font-size: 17px; }
+.cab-card { margin-bottom: 16px; padding: 20px; border-radius: 20px; background: #ffffff0f; border: 1px solid #ffffff22; }
+.cab-note { border-left: 3px solid #ffb547; }
+.cab-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.cab-tile { padding: 16px; border-radius: 18px; background: #ffffff0f; border: 1px solid #ffffff22; }
+.cab-tile b { display: block; font-size: 22px; }
+.cab-tile span { color: #b9b4dd; font-size: 13px; }
+.cab-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.cab .cab-btn { display: inline-block; padding: 10px 16px; border: 0; border-radius: 12px; background: #ffb547; color: #0d0b2e; font: 600 15px Onest, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.cab .cab-btn.ghost { background: #ffffff14; color: #eeeaff; }
+.cab-btn:disabled { opacity: .6; cursor: wait; }
+.cab input { max-width: 100%; padding: 10px 14px; border: 1px solid #ffffff33; border-radius: 12px; background: #0006; color: inherit; font: inherit; }
+.cab-key { display: block; margin-bottom: 14px; padding: 14px; border-radius: 12px; background: #0007; word-break: break-all; }
+.cab-scroll { overflow-x: auto; }
+.cab table { width: 100%; border-collapse: collapse; }
+.cab th, .cab td { padding: 9px 10px; border-bottom: 1px solid #ffffff22; text-align: left; }
+.cab a { color: #ffb547; }
+.cab li { margin: 8px 0; }
+
+@media (max-width: 760px) {
+  .cab-shell { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 12px; }
+  .cab-side { position: static; }
+  .cab-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cab-nav button { width: auto; margin: 0; padding: 8px 11px; }
+}
