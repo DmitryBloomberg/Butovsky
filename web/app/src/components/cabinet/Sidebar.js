@@ -25,7 +25,7 @@ export default function Sidebar({ email, active, onSelect, onLogout }) {
           </button>
         ))}
         <button type="button" onClick={onLogout}>
-          <span aria-hidden="true">🚪</span> Выйти
+          <span aria-hidden="true"><i class='bx bx-log-out-circle'></i></span> Выйти
         </button>
       </nav>
     </aside>
