@@ -14,24 +14,12 @@
   --danger: #ff8a8a;
 }
 
-body {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: flex-start !important;
-  align-items: center !important;
-  padding: 20px 20px 0 !important;
-  font: 16px/1.5 Onest, sans-serif;
-  background: radial-gradient(circle at 70% 20%, var(--bg-indigo), var(--bg-deep) 75%) !important;
-  background-color: var(--bg-deep) !important;
-  overflow-x: hidden;
-}
-
 .cab {
   position: relative;
   isolation: isolate;
   overflow: clip;
   box-sizing: border-box;
-  width: 100vh;
+  width: 100%;
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);

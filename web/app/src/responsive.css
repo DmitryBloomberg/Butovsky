@@ -1,0 +1,68 @@
+/* Адаптация под телефоны, планшеты и ПК. Подключается последним. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+
+/* ===== Главная ===== */
+.vpn { width: 100%; }
+.vpn section, .vpn header, .vpn footer { box-sizing: border-box; width: 100%; }
+.vpn section[id] { scroll-margin-top: 16px; }
+.vpn .hero { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.vpn .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.vpn h1, .vpn h2, .vpn h3 { text-wrap: balance; }
+.vpn h2 { font-size: clamp(23px, 3.4vw, 36px); line-height: 1.25; }
+.vpn header b { font-size: 20px; }
+.vpn .plan { padding-top: 48px; }
+.vpn footer { text-align: center; }
+
+/* ===== Тарифы ===== */
+.pricing { box-sizing: border-box; padding: 30px 20px; }
+
+/* ===== Широкие экраны ===== */
+@media (min-width: 1400px) {
+  .vpn { font-size: 18px; }
+  .vpn header, .vpn section, .vpn footer { max-width: 1180px; }
+}
+
+/* ===== Планшеты и телефоны ===== */
+@media (max-width: 760px) {
+  .vpn { font-size: 16px; }
+  .vpn header, .vpn section, .vpn footer { padding: 20px 18px; }
+  .vpn .hero { min-height: 0; gap: 8px; text-align: center; }
+  .vpn .hero .btn, .vpn #channel .btn { display: block; text-align: center; }
+  .vpn > .toast { top: auto; right: 12px; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; animation-name: toastUp; }
+  .vpn footer { padding-bottom: 110px; }
+  .vpn details { padding: 4px 0; }
+  .vpn summary { padding: 12px 0; }
+  .vpn ol { font-size: 18px; }
+  .pricing { padding: 20px 14px; }
+  .pricing-head { margin-bottom: 24px; }
+  .pricing-eyebrow { font-size: 11px; letter-spacing: .04em; }
+}
+@keyframes toastUp { from { opacity: 0; transform: translateY(120%); } }
+
+@media (max-width: 520px) {
+  .vpn header { justify-content: center; }
+  .vpn nav { width: 100%; justify-content: center; gap: 10px 20px; font-size: 14px; }
+  .vpn .bth_login { width: 100%; min-height: 46px; }
+  /* кольца и планета уменьшаются вместе */
+  .vpn .portal { zoom: .82; }
+}
+@media (max-width: 360px) {
+  .vpn .portal { zoom: .72; }
+  .term-pills { gap: 6px; }
+  .checkout-success h3, .total-amount { font-size: 20px; }
+}
+
+/* ===== Вход и регистрация ===== */
+.auth { place-items: safe center; align-content: safe center; }
+@media (max-width: 760px) {
+  .auth { padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px)); }
+  .auth input:not([type='checkbox']) { font-size: 16px; } /* iOS не приближает поле */
+  .auth .bot-svg { width: auto; height: 130px; }
+  .auth .mode-tabs button { min-height: 44px; }
+}
+
+/* ===== Касание: без «залипающего» подъёма ===== */
+@media (hover: none) {
+  .plan:hover, .btn:hover, .portal button:hover { transform: none; }
+}
