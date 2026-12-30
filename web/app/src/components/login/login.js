@@ -171,6 +171,8 @@ export default function Login() {
       <div className="auth-glow glow-primary" aria-hidden="true" />
       <div className="auth-glow glow-accent" aria-hidden="true" />
 
+      <h1 className='logo'>Butovsky Authentication</h1>
+
       <div className="auth-card">
         {/* Снежный слой поверх карточки */}
         <SnowCanvas />

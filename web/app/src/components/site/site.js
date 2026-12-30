@@ -8,11 +8,18 @@ const CHANNEL_URL = 'https://t.me/ButovskyLive';
 const NOTICE_TEXT = 'Основной функционал представлен в нашем боте';
 
 const plans = [
-  ['1 месяц', '100 ₽'],
-  ['3 месяца', '290 ₽'],
-  ['6 месяцев', '550 ₽'],
-  ['1 год', '990 ₽'],
+  { period: '1 месяц', months: 1, price: 100 },
+  { period: '3 месяца', months: 3, price: 290 },
+  { period: '6 месяцев', months: 6, price: 550 },
+  { period: '1 год', months: 12, price: 990, best: true },
 ];
+const BASE_MONTH = plans[0].price; // от этой цены считается скидка
+const planFeatures = ['Шифрование трафика', 'Скрытый IP-адрес', 'Телефон, ноутбук, планшет'];
+const Check = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
 
 const features = [
   ['Шифрование', 'Трафик между вашим устройством и VPN-сервером зашифрован. Даже в открытом Wi-Fi кафе или аэропорта посторонним сложнее увидеть, что вы делаете.'],
@@ -145,14 +152,30 @@ export default function Home() {
 
       <section id="plans">
         <h2 className="reveal">Тарифы</h2>
-        <div className="grid">
-          {plans.map(([period, price]) => (
-            <article key={period} className="reveal">
-              <h3>{period}</h3>
-              <p className="price">{price}</p>
-              <a className="btn" onClick={() => navigate('/panel')}>Выбрать</a>
-            </article>
-          ))}
+        <div className="plans">
+          {plans.map(({ period, months, price, best }) => {
+            const discount = Math.round((1 - price / (BASE_MONTH * months)) * 100);
+            return (
+              <article key={period} className="reveal plan-wrap">
+                <div className={best ? 'plan is-popular' : 'plan'} onClick={() => navigate('/panel')}>
+                  {best && <span className="badge">Выгодно</span>}
+                  <h3 className="plan-term"><span className="dot" />{period}</h3>
+                  <div className="plan-price">{price}<span className="cur">₽</span></div>
+                  <div className="plan-per">
+                    {months > 1 ? <>≈ <b>{Math.round(price / months)} ₽</b> в месяц</> : 'Оплата за месяц'}
+                  </div>
+                  <span className={discount ? 'plan-discount' : 'plan-discount is-empty'}>
+                    Скидка {discount}%
+                  </span>
+                  <div className="plan-divider" />
+                  <ul className="plan-feats">
+                    {planFeatures.map((f) => <li key={f}><Check />{f}</li>)}
+                  </ul>
+                  <button type="button" className="plan-btn">Выбрать</button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 

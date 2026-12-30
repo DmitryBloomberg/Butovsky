@@ -77,8 +77,6 @@ body,
   background-position: center top, center center, center center;
 }
 
-
-
 /* Мягкое затемнение по периметру */
 .auth::after {
   content: '';
