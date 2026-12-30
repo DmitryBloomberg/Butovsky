@@ -58,6 +58,11 @@ async def auth(r):
     return resp
 
 
+async def session(r):
+    """Для React: вошёл ли посетитель (cookie sid недоступна из JavaScript)."""
+    return web.json_response({"auth": account(r) is not None}, headers={"Cache-Control": "no-store"})
+
+
 async def buy(r):
     user = account(r)
     if not user:
@@ -87,6 +92,7 @@ def make_app(core_module, bot_instance):
     webadmin.setup(core, me)
     app = web.Application(client_max_size=64 * 1024)
     app.add_routes([web.post("/api/auth", auth), web.post("/api/buy", buy),
+                    web.get("/api/session", session),
                     web.get("/api/cabinet", cabinet.data), web.post("/api/cabinet/{action}", cabinet.action),
                     web.get("/admin", webadmin.page), web.post("/admin/{action}", webadmin.action),
                     web.get("/{path:.*}", static)])

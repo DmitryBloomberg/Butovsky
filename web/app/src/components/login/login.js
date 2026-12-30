@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import SnowCanvas from './SnowCanvas';
 import './style.css';
 
@@ -8,7 +8,9 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [params] = useSearchParams();
+  // /login?mode=register открывает сразу регистрацию
+  const [mode, setMode] = useState(params.get('mode') === 'register' ? 'register' : 'login');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const isRegister = mode === 'register';

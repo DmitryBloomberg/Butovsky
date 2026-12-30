@@ -56,6 +56,17 @@ def queue(cid: int):
                  "VALUES(?,0,0,NULL,NULL)", cid)
 
 
+async def queue_if_active(cid: int):
+    """Ставит письмо в очередь, если у клиента уже есть действующий ключ."""
+    try:
+        sub = await core.panel_user(cid)
+    except core.APIError as e:
+        core.log.warning("письмо после входа, клиент %s: %s", cid, e)
+        return
+    if sub and core.parse_iso(sub["expireAt"]) > time.time() and sub["status"] == "ACTIVE":
+        queue(cid)
+
+
 async def send(cid: int) -> str:
     """Пробует отправить письмо с ключом прямо сейчас и записывает результат."""
     acc = core.accounts.by_cid(cid)

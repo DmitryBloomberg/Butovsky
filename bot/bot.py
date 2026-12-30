@@ -316,6 +316,9 @@ async def process(bot: Bot, order_id: int) -> str:
         run("UPDATE orders SET status='done' WHERE id=?", order_id)
         mail.queue(order["tg_id"])   # письмо уйдёт из фонового цикла и повторится при ошибке
     await notify(bot, order["tg_id"], key_text(user, "✅ Оплата получена!"), key_kb(user))
+    if not accounts.by_cid(order["tg_id"]):   # купил в боте без аккаунта: почты у нас нет
+        await notify(bot, order["tg_id"], "📧 Чтобы ключ пришёл и на почту, зарегистрируйтесь или войдите.",
+                     kb([btn("📝 Регистрация", "auth:register"), btn("🔐 Войти", "auth:login")]))
     name, _, price = {**OLD_TARIFFS, **TARIFFS}[order["tariff"]]
     price = price if order["amount"] is None else order["amount"]
     if ADMIN_ID:

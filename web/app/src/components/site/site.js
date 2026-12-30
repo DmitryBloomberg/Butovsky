@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import './style.css';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { checkSession } from '../auth/session';
 import kyltLogo from './kylt.png';
 
 const CHANNEL_URL = 'https://t.me/ButovskyLive';
@@ -31,8 +32,20 @@ const steps = ['Выберите тариф', 'Установите прилож
 
 export default function Home() {
   const navigate = useNavigate();
+  const { key: entry } = useLocation();
   const [on, setOn] = useState(false);
   const [notice, setNotice] = useState(true);
+
+  // Вошедшего клиента при заходе на сайт сразу отправляем в кабинет.
+  // Переходы внутри сайта (например, «На главную») не перенаправляются.
+  useEffect(() => {
+    if (entry !== 'default') return;
+    let alive = true;
+    checkSession()
+      .then((auth) => alive && auth && navigate('/cabinet', { replace: true }))
+      .catch(() => {}); // сервер не ответил: остаёмся на главной
+    return () => { alive = false; };
+  }, [entry, navigate]);
 
   // Снежинки: генерируются один раз
   const snow = useMemo(
@@ -82,7 +95,7 @@ export default function Home() {
         <nav>
           <a href="#features">Возможности</a>
           <a href="#start">Как начать</a>
-          <button className="bth_login" onClick={() => navigate('/login')}>Подключиться</button>
+          <button className="bth_login" onClick={() => navigate('/cabinet')}>Подключиться</button>
         </nav>
       </header>
 
@@ -137,7 +150,7 @@ export default function Home() {
             <article key={period} className="reveal">
               <h3>{period}</h3>
               <p className="price">{price}</p>
-              <a className="btn" onClick={() => navigate('/login')}>Выбрать</a>
+              <a className="btn" onClick={() => navigate('/panel')}>Выбрать</a>
             </article>
           ))}
         </div>

@@ -142,6 +142,8 @@ async def got_password(message: Message, state: FSMContext):
                              reply_markup=cancel_kb())
         return
     await state.clear()
+    # ключ мог быть куплен до того, как у клиента появилась почта
+    await core.mail.queue_if_active(accounts.cid_of(uid))
     text, markup = await profile(uid)
     head = "✅ Аккаунт создан." if data["mode"] == "register" else "✅ Вы вошли."
     await message.answer(f"{head} {note}\n\n{text}", reply_markup=markup)
