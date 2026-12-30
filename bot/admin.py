@@ -18,6 +18,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, FSInputFile, Message
 
+import promo
 import storage
 
 log = logging.getLogger("butovsky.admin")
@@ -39,6 +40,7 @@ class Form(StatesGroup):
     broadcast = State()
     confirm = State()
     upload = State()
+    new_promo = State()
 
 
 def setup(bot_module):
@@ -161,7 +163,7 @@ def menu_kb(uid: int):
     b = core.btn
     rows = [[b("📊 Активные подписки", "adm:subs:0")],
             [b("👤 Найти клиента", "adm:find"), b("🚫 Заблокированные", "adm:blocked:0")],
-            [b("📢 Рассылка", "adm:cast")]]
+            [b("📢 Рассылка", "adm:cast"), b("🎟 Промокоды", "adm:promos")]]
     if is_owner(uid):
         rows.append([b("👮 Админы", "adm:admins"), b("💾 Данные", "adm:data")])
     return core.kb(*rows)
@@ -242,6 +244,15 @@ async def admin_button(callback: CallbackQuery, state: FSMContext, bot: Bot):
                    "Альбомы не поддерживаются.\n\n/cancel — отмена.", back_kb())
     elif action == "send":
         await start_broadcast(callback, state, bot, args[0])
+    elif action == "promos":
+        await core.show(callback, *promo_screen())
+    elif action == "addpromo":
+        await state.set_state(Form.new_promo)
+        await show("Отправьте код и процент скидки через пробел, например: <code>WINTER 20</code>\n\n"
+                   f"{promo.RULES}\nЕсли такой код уже есть, скидка обновится.", back_kb())
+    elif action == "delpromo":
+        promo.delete(core.db, args[0])
+        await show(*promo_screen())
     elif action == "admins":
         await show_admins(callback)
     elif action == "addadmin":
@@ -351,6 +362,33 @@ async def got_user(message: Message, state: FSMContext):
     await state.clear()
     text, markup = await user_card(tg_id)
     await message.answer(text, reply_markup=markup)
+
+
+# ============================ ПРОМОКОДЫ ============================
+def promo_screen():
+    codes = promo.all_codes(core.db)[:50]   # больше кнопок в одно сообщение не нужно
+    lines = "\n".join(f"• <code>{c['code']}</code> — {c['percent']}%" for c in codes) or "Промокодов нет."
+    rows = [[core.btn(f"❌ Удалить {c['code']}", f"adm:delpromo:{c['code']}")] for c in codes]
+    return (f"<b>Промокоды</b>\n\n{lines}",
+            back_kb([core.btn("➕ Создать промокод", "adm:addpromo")], *rows))
+
+
+@router.message(Form.new_promo)
+async def got_new_promo(message: Message, state: FSMContext):
+    if not is_admin(message.from_user.id):
+        await state.clear()
+        return
+    parts = (message.text or "").split()
+    try:
+        if len(parts) != 2:
+            raise ValueError(promo.RULES)
+        code = promo.create(core.db, parts[0], parts[1], message.from_user.id)
+    except ValueError as e:
+        await message.answer(f"Не создан. {e}\nПример: <code>WINTER 20</code>", reply_markup=back_kb())
+        return
+    await state.clear()
+    text, markup = promo_screen()
+    await message.answer(f"✅ Промокод {code} сохранён.\n\n{text}", reply_markup=markup)
 
 
 # ============================ АДМИНЫ ============================

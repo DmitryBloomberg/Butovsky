@@ -8,10 +8,10 @@ const CHANNEL_URL = 'https://t.me/ButovskyLive';
 const NOTICE_TEXT = 'Основной функционал представлен в нашем боте';
 
 const plans = [
-  { period: '1 месяц', months: 1, price: 100 },
-  { period: '3 месяца', months: 3, price: 290 },
-  { period: '6 месяцев', months: 6, price: 550 },
-  { period: '1 год', months: 12, price: 990, best: true },
+  { period: '1 месяц', months: 1, price: 200 },
+  { period: '3 месяца', months: 3, price: 580 },
+  { period: '6 месяцев', months: 6, price: 1100 },
+  { period: '1 год', months: 12, price: 1980, best: true },
 ];
 const BASE_MONTH = plans[0].price; // от этой цены считается скидка
 const planFeatures = ['Шифрование трафика', 'Скрытый IP-адрес', 'Телефон, ноутбук, планшет'];

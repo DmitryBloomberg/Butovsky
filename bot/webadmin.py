@@ -6,10 +6,11 @@ import time
 from aiohttp import web
 
 import pages
+import promo
 import storage
 from pages import e, post
 
-TABS = [("overview", "📊 Обзор"), ("clients", "👥 Клиенты"), ("orders", "🧾 Заказы"), ("mail", "✉️ Почта")]
+TABS = [("overview", "📊 Обзор"), ("clients", "👥 Клиенты"), ("orders", "🧾 Заказы"), ("promo", "🎟 Промокоды"), ("mail", "✉️ Почта")]
 STATUSES = {"pending": "ожидает", "paid": "<span class=bad>оплачен, ключ не выдан</span>",
             "done": "<span class=ok>выполнен</span>", "canceled": "<span class=dim>отменён</span>"}
 core = site = None
@@ -137,6 +138,16 @@ async def clients(query):
         + pages.table(["ID", "Почта", "Telegram", "С нами", "Подписка", "Оплат", "Письмо", "Действия"], rows) + "</div>")
 
 
+def promo_tab():
+    rows = [[e(c["code"]), f"{c['percent']}%", post("/admin/delpromo", "Удалить", [("code", c["code"])])]
+            for c in promo.all_codes(core.db)]
+    return ("<div class=card><h2>Создать промокод</h2><form class=row method=post action=/admin/addpromo>"
+            "<input name=code placeholder='Код, например WINTER' maxlength=20 required>"
+            "<input type=number name=percent placeholder='Скидка, %' min=1 max=99 required>"
+            "<button class=btn>Создать</button></form><p class=dim>Если такой код уже есть, скидка обновится.</p></div>"
+            f"<div class=card>{pages.table(['Код', 'Скидка', ''], rows, 'Промокодов нет.')}</div>")
+
+
 def mail_tab():
     key, sender = core.mail.settings()
     errors = [[r["cid"], who(r["cid"]), r["attempts"], e(r["error"]), post("/admin/resend", "Повторить", [("id", r["cid"])])]
@@ -163,6 +174,8 @@ async def page(r):
                           for k, v in (("", "Все"), ("done", "Выполнены"), ("paid", "Без ключа"),
                                        ("pending", "Ожидают"), ("canceled", "Отменены")))
         body = f"<p>{filters}</p><div class=card>{orders_table(300, status)}</div>"
+    elif tab == "promo":
+        body = promo_tab()
     elif tab == "mail":
         body = mail_tab()
     else:
@@ -194,6 +207,17 @@ async def action(r):
                                         "Это тестовое письмо: отправка работает.")
         flash[token] = f"Не отправлено: {error}" if error else "Тестовое письмо отправлено."
         raise web.HTTPFound("/admin?tab=mail")
+    if name == "addpromo":
+        try:
+            code = promo.create(core.db, form.get("code"), form.get("percent"), 0)
+            flash[token] = f"Промокод {code} сохранён."
+        except ValueError as error:
+            flash[token] = f"Не создан. {error}"
+        raise web.HTTPFound("/admin?tab=promo")
+    if name == "delpromo":
+        promo.delete(core.db, form.get("code"))
+        flash[token] = "Промокод удалён."
+        raise web.HTTPFound("/admin?tab=promo")
     try:
         cid = int(form["id"])
     except (KeyError, ValueError):

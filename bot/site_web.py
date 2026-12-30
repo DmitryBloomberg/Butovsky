@@ -7,6 +7,7 @@ from pathlib import Path
 from aiohttp import web
 
 import cabinet
+import promo
 import webadmin
 
 BUILD = Path(__file__).resolve().parent.parent / "web" / "app" / "build"
@@ -18,8 +19,8 @@ core = bot = None
 attempts = {}
 
 
-def limit(r):
-    ip = r.headers.get("X-Real-IP", r.remote)
+def limit(r, scope=""):
+    ip = scope + str(r.headers.get("X-Real-IP", r.remote))
     recent = [t for t in attempts.get(ip, []) if t > time.time() - 600]
     if len(recent) >= 15:
         raise web.HTTPTooManyRequests(text="Слишком много попыток. Подождите 10 минут.")
@@ -67,14 +68,39 @@ async def buy(r):
     user = account(r)
     if not user:
         return web.json_response({"error": "Войдите в аккаунт"}, status=401)
-    code = TERMS.get((await r.json()).get("term"))
+    data = await r.json()
+    code = TERMS.get(data.get("term"))
     cid = user["cid"]
     if not code or core.admin.is_blocked(cid):
         return web.json_response({"error": "Покупка недоступна"}, status=400)
-    order = await core.get_order(bot, cid, code, core.TARIFFS[code][2], PUBLIC_URL + "/cabinet")
+    price = core.TARIFFS[code][2]
+    promo_code = promo.normalize(data.get("promo"))
+    if promo_code:
+        limit(r, "promo:")   # чтобы коды нельзя было перебирать
+        percent = promo.percent_of(core.db, promo_code)
+        if not percent:
+            return web.json_response({"error": "Промокод не действует"}, status=400)
+        price = promo.discounted(price, percent)
+    order = await core.get_order(bot, cid, code, price, PUBLIC_URL + "/cabinet")
     if not order:
         return web.json_response({"error": "Не удалось создать платёж, попробуйте позже"}, status=502)
     return web.json_response({"url": order["pay_url"]})
+
+
+async def check_promo(r):
+    """Скидка по промокоду и цены всех тарифов с ней — для страницы покупки."""
+    if not account(r):
+        return web.json_response({"error": "Войдите в аккаунт"}, status=401)
+    try:
+        code = promo.normalize((await r.json())["code"])
+    except (ValueError, KeyError, TypeError):
+        return web.json_response({"error": "Введите промокод"}, status=400)
+    limit(r, "promo:")
+    percent = promo.percent_of(core.db, code)
+    if not percent:
+        return web.json_response({"error": "Такого промокода нет"}, status=404)
+    prices = {term: promo.discounted(core.TARIFFS[t][2], percent) for term, t in TERMS.items()}
+    return web.json_response({"code": code, "percent": percent, "prices": prices})
 
 
 async def static(r):
@@ -92,6 +118,7 @@ def make_app(core_module, bot_instance):
     webadmin.setup(core, me)
     app = web.Application(client_max_size=64 * 1024)
     app.add_routes([web.post("/api/auth", auth), web.post("/api/buy", buy),
+                    web.post("/api/promo", check_promo),
                     web.get("/api/session", session),
                     web.get("/api/cabinet", cabinet.data), web.post("/api/cabinet/{action}", cabinet.action),
                     web.get("/admin", webadmin.page), web.post("/admin/{action}", webadmin.action),

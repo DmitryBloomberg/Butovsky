@@ -24,6 +24,8 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
     BotCommand, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message,
 )
@@ -32,6 +34,7 @@ import accounts
 import admin
 import mail
 import profile_menu
+import promo
 import site_web
 
 log = logging.getLogger("butovsky")
@@ -64,10 +67,10 @@ WELCOME = (
 
 # код тарифа: (название, месяцев, цена в рублях)
 TARIFFS = {
-    "1m": ("1 Месяц", 1, 100),
-    "3m": ("3 Месяца", 3, 290),
-    "6m": ("6 Месяцев", 6, 550),
-    "1y": ("1 Год", 12, 990),
+    "1m": ("1 Месяц", 1, 200),
+    "3m": ("3 Месяца", 3, 580),
+    "6m": ("6 Месяцев", 6, 1100),
+    "1y": ("1 Год", 12, 1980),
 }
 # снятые с продажи тарифы: нужны, чтобы выдать ключ по ранее созданным счетам
 OLD_TARIFFS = {"5m": ("5 Месяцев", 5, 499)}
@@ -380,15 +383,56 @@ async def show_vpn(callback: CallbackQuery):
     await show(callback, vpn_text(), vpn_kb())
 
 
+class Promo(StatesGroup):
+    code = State()
+
+
+def tariff_screen(code: str, promo_code: str = ""):
+    """Экран тарифа: цена (с учётом промокода) и кнопки покупки."""
+    name, _, price = TARIFFS[code]
+    percent = promo.percent_of(db, promo_code) if promo_code else 0
+    total = promo.discounted(price, percent)
+    text = f"Тариф: {name} — <b>{price} рублей</b>."
+    pay_data = f"pay:{code}"
+    if percent:
+        text = (f"Тариф: {name} — <s>{price}</s> <b>{total} рублей</b>.\n"
+                f"🎟 Промокод {promo_code}: скидка {percent}%.")
+        pay_data += f":{promo_code}"
+    return text, kb([btn(f"💳 Перейти к оплате — {total} ₽", pay_data)],
+                    [btn("🎟 Ввести промокод", f"promo:{code}")],
+                    [btn("⬅️ Назад", "vpn")])
+
+
 @router.callback_query(F.data.startswith("tariff:"))
 async def choose_tariff(callback: CallbackQuery):
     await callback.answer()
     code = callback.data.split(":", 1)[1]
+    if code in TARIFFS:
+        await show(callback, *tariff_screen(code))
+
+
+@router.callback_query(F.data.startswith("promo:"))
+async def ask_promo(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    code = callback.data.split(":", 1)[1]
     if code not in TARIFFS:
         return
-    name, _, price = TARIFFS[code]
-    await show(callback, f"Тариф: {name} — <b>{price} рублей</b>.",
-               kb([btn(f"💳 Перейти к оплате — {price} ₽", f"pay:{code}")], [btn("⬅️ Назад", "vpn")]))
+    await state.set_state(Promo.code)
+    await state.update_data(tariff=code)
+    await show(callback, "🎟 Отправьте промокод сообщением.", kb([btn("✖️ Отмена", f"tariff:{code}")]))
+
+
+@router.message(Promo.code, F.text)
+async def got_promo(message: Message, state: FSMContext):
+    code = (await state.get_data())["tariff"]
+    promo_code = promo.normalize(message.text)
+    if not promo.percent_of(db, promo_code):
+        await message.answer("Такого промокода нет. Отправьте другой.",
+                             reply_markup=kb([btn("✖️ Отмена", f"tariff:{code}")]))
+        return
+    await state.clear()
+    text, markup = tariff_screen(code, promo_code)
+    await message.answer(text, reply_markup=markup)
 
 
 async def client_id(callback: CallbackQuery) -> Optional[int]:
@@ -437,13 +481,20 @@ def pay_kb(order):
 @router.callback_query(F.data.startswith("pay:"))
 async def pay(callback: CallbackQuery, bot: Bot):
     await callback.answer()
-    code = callback.data.split(":", 1)[1]
+    _, code, *rest = callback.data.split(":")
     if code not in TARIFFS:
         return
     cid = await client_id(callback)
     if cid is None:
         return
     name, _, price = TARIFFS[code]
+    if rest:
+        percent = promo.percent_of(db, rest[0])
+        if not percent:   # промокод удалили, пока клиент не нажал «Оплатить»
+            await callback.message.answer("Промокод больше не действует.")
+            await show(callback, *tariff_screen(code))
+            return
+        price = promo.discounted(price, percent)
     order = await get_order(bot, cid, code, price)
     if not order:
         await callback.message.answer("Не получилось создать платёж. Попробуйте позже.")

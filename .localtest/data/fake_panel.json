@@ -1,0 +1,14 @@
+{
+  "tg_-1": {
+    "expireAt": "2027-01-30T09:46:32.000Z",
+    "status": "ACTIVE",
+    "username": "tg_-1",
+    "description": "Куплено в боте или на сайте",
+    "trafficLimitStrategy": "NO_RESET",
+    "activeInternalSquads": [
+      "local-squad"
+    ],
+    "uuid": "4edabf09-c344-4157-b819-84f6c5697378",
+    "subscriptionUrl": "https://sub.localhost.test/W7EknOcg0FjvYF8G"
+  }
+}

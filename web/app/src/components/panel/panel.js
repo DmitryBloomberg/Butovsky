@@ -16,20 +16,20 @@ const BASE_FEATS = [
 ];
 
 const PLAN_DETAILS = {
-  '1 месяц':  { per: '100 ₽ за месяц', discount: null,  feats: BASE_FEATS },
-  '3 месяца': { per: '≈ 97 ₽ за месяц', discount: 'Выгода 3%',
+  '1 месяц':  { per: '200 ₽ за месяц', discount: null,  feats: BASE_FEATS },
+  '3 месяца': { per: '≈ 193 ₽ за месяц', discount: 'Выгода 3%',
                 feats: ['Всё из «1 месяца»', 'Приоритетные серверы', 'Поддержка 24/7'] },
-  '6 месяцев':{ per: '≈ 92 ₽ за месяц', discount: 'Выгода 8%', popular: true,
+  '6 месяцев':{ per: '≈ 183 ₽ за месяц', discount: 'Выгода 8%', popular: true,
                 feats: ['Всё из «3 месяцев»', 'Выделенный IP в подарок', 'Защита от DDoS'] },
-  '1 год':    { per: '≈ 82 ₽ за месяц', discount: 'Выгода 18%',
+  '1 год':    { per: '≈ 165 ₽ за месяц', discount: 'Выгода 18%',
                 feats: ['Всё из «6 месяцев»', 'Максимальная скорость', 'Личный менеджер'] },
 };
 
 const plans = [
-  ['1 месяц', '100 ₽'],
-  ['3 месяца', '290 ₽'],
-  ['6 месяцев', '550 ₽'],
-  ['1 год', '990 ₽'],
+  ['1 месяц', '200 ₽'],
+  ['3 месяца', '580 ₽'],
+  ['6 месяцев', '1100 ₽'],
+  ['1 год', '1980 ₽'],
 ];
 
 const PAYMENT_METHODS = [
@@ -50,12 +50,37 @@ export default function PricingPanel({ onSelect, onPurchase }) {
   const [agreed, setAgreed] = useState(true);
   const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'success'
   const [error, setError] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [promo, setPromo] = useState(null); // { code, percent, prices }
+  const [promoError, setPromoError] = useState('');
 
   const checkoutRef = useRef(null);
 
   const activePlan = plans.find(([term]) => term === selected) || plans[2];
   const [activeTerm, activePrice] = activePlan;
   const activeDetails = PLAN_DETAILS[activeTerm] ?? {};
+  const totalPrice = promo ? `${promo.prices[activeTerm]} ₽` : activePrice;
+
+  const applyPromo = async () => {
+    const code = promoInput.trim();
+    setPromo(null);
+    setPromoError('');
+    if (!code) return;
+    try {
+      const res = await fetch('/api/promo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      if (res.status === 401) return window.location.assign('/login');
+      if (res.status === 429) return setPromoError('Слишком много попыток. Подождите 10 минут.');
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return setPromo(data);
+      setPromoError(data.error || 'Не удалось проверить промокод');
+    } catch {
+      setPromoError('Сервер не отвечает. Попробуйте позже.');
+    }
+  };
 
   const handleChoose = (term, price, shouldScroll = false) => {
     setSelected(term);
@@ -79,7 +104,7 @@ export default function PricingPanel({ onSelect, onPurchase }) {
     const res = await fetch('/api/buy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ term: activeTerm }),
+      body: JSON.stringify({ term: activeTerm, promo: promo?.code }),
     });
     if (res.status === 401) return window.location.assign('/login');
     const data = await res.json().catch(() => ({}));
@@ -182,7 +207,7 @@ export default function PricingPanel({ onSelect, onPurchase }) {
             <div className="success-icon">{CHECK}</div>
             <h3>Заказ сформирован!</h3>
             <p>
-              Тариф <b>«{activeTerm}»</b> ({activePrice}). Мы подготовили ссылку на оплату
+              Тариф <b>«{activeTerm}»</b> ({totalPrice}). Мы подготовили ссылку на оплату
               и отправим ключ на почту аккаунта.
             </p>
             <button
@@ -217,6 +242,33 @@ export default function PricingPanel({ onSelect, onPurchase }) {
                     );
                   })}
                 </div>
+              </div>
+
+              <div className="field-group">
+                <label className="field-label" htmlFor="promo">Промокод</label>
+                <div className="promo-row">
+                  <input
+                    id="promo"
+                    className="field-input"
+                    value={promoInput}
+                    maxLength={20}
+                    placeholder="Введите промокод"
+                    onChange={(e) => {
+                      setPromoInput(e.target.value);
+                      setPromo(null);
+                      setPromoError('');
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault(); // Enter применяет код, а не оплачивает
+                        applyPromo();
+                      }
+                    }}
+                  />
+                  <button type="button" className="plan-btn promo-btn" onClick={applyPromo}>Применить</button>
+                </div>
+                {promo && <p role="status">Скидка {promo.percent}% применена.</p>}
+                {promoError && <div className="checkout-error" role="alert">{promoError}</div>}
               </div>
 
               {/* 2. Куда придёт ключ */}
@@ -261,11 +313,18 @@ export default function PricingPanel({ onSelect, onPurchase }) {
                 </div>
               )}
 
+              {promo && (
+                <div className="summary-row is-discount">
+                  <span>Промокод {promo.code}</span>
+                  <span>−{promo.percent}%</span>
+                </div>
+              )}
+
               <div className="plan-divider" />
 
               <div className="summary-total">
                 <span>К оплате</span>
-                <span className="total-amount">{activePrice}</span>
+                <span className="total-amount">{totalPrice}</span>
               </div>
 
               <label className="agree-label">
@@ -287,7 +346,7 @@ export default function PricingPanel({ onSelect, onPurchase }) {
                 className="plan-btn checkout-submit"
                 disabled={status === 'loading'}
               >
-                {status === 'loading' ? 'Создаём платёж...' : `Оплатить ${activePrice}`}
+                {status === 'loading' ? 'Создаём платёж...' : `Оплатить ${totalPrice}`}
               </button>
             </aside>
           </form>

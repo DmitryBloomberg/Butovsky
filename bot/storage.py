@@ -21,6 +21,7 @@ TABLES = {
     "users": (("tg_id", "username", "full_name", "created_at", "reachable"), "tg_id"),
     "admins": (("tg_id", "added_by", "added_at"), "tg_id"),
     "blocked": (("tg_id", "blocked_by", "blocked_at"), "tg_id"),
+    "promocodes": (("code", "percent", "created_by", "created_at"), "code"),
     "web_users": (("id", "email", "salt", "hash", "tg_id", "cid", "created_at"), "id"),
     # id заказа не переносим: на новом сервере он назначается заново
     "orders": (("tg_id", "tariff", "transaction_id", "pay_url", "status", "created_at",
@@ -40,6 +41,8 @@ def init_tables(db):
     CREATE TABLE IF NOT EXISTS admins(tg_id INTEGER PRIMARY KEY, added_by INTEGER, added_at REAL);
     CREATE TABLE IF NOT EXISTS blocked(tg_id INTEGER PRIMARY KEY, blocked_by INTEGER, blocked_at REAL);
     CREATE TABLE IF NOT EXISTS subscriptions(tg_id INTEGER PRIMARY KEY, data TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS promocodes(code TEXT PRIMARY KEY, percent INTEGER NOT NULL,
+        created_by INTEGER, created_at REAL);
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
     """)
     # клиенты, которые были в базе до появления таблицы users

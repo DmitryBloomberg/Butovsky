@@ -1,0 +1,8 @@
+{
+  "cd151f357fc20f2b011ff685": {
+    "status": "CONFIRMED",
+    "amount": 200,
+    "description": "VPN, 1 Месяц",
+    "return": "http://localhost:8080/cabinet"
+  }
+}

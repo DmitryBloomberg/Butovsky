@@ -821,3 +821,7 @@ body {
 }
 
 
+
+.promo-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.promo-row .field-input { flex: 1; min-width: 0; }
+.promo-row .promo-btn { width: auto; margin: 0; }
